@@ -1,13 +1,43 @@
 {% load static %}
 
-<div class="ui vertical footer segment ">
+<div class="ui inverted vertical footer segment" style="padding: 5em 0em;">
     <div class="ui center aligned container">
-        <div class="ui divider"></div>
-        <img src="{% static 'img/logo.png' %}" class="ui centered mini image">
-        <div class="ui horizontal small divided link list">
-            <a class="item" href="#" style="color: white;">Zestara Technology Co., Ltd.</a>
-            <a class="item" href="#" style="color: white;">contact us</a>
-            <a class="item" href="#" style="color: white;">India ICP Certificate 090287</a>
+        <div class="ui stackable inverted divided grid">
+            <div class="three wide column">
+                <h4 class="ui inverted header">Community</h4>
+                <div class="ui inverted link list">
+                    <a href="#" class="item">Forum</a>
+                    <a href="#" class="item">Discord</a>
+                    <a href="#" class="item">Blog</a>
+                </div>
+            </div>
+            <div class="three wide column">
+                <h4 class="ui inverted header">Resources</h4>
+                <div class="ui inverted link list">
+                    <a href="#" class="item">Documentation</a>
+                    <a href="#" class="item">API</a>
+                    <a href="#" class="item">Support</a>
+                </div>
+            </div>
+            <div class="three wide column">
+                <h4 class="ui inverted header">Company</h4>
+                <div class="ui inverted link list">
+                    <a href="#" class="item">About Us</a>
+                    <a href="#" class="item">Careers</a>
+                    <a href="#" class="item">Press</a>
+                </div>
+            </div>
+            <div class="seven wide column">
+                <h4 class="ui inverted header">Zestara</h4>
+                <p>India's First Live Streaming Service focused on gaming.</p>
+            </div>
+        </div>
+        <div class="ui inverted section divider"></div>
+        <img src="{% static 'img/logo.png' %}" class="ui centered mini image" style="width: 50px; height: 50px;">
+        <div class="ui horizontal inverted small divided link list" style="margin-top: 2em;">
+            <a class="item" href="#">© Zestara Technology Co., Ltd.</a>
+            <a class="item" href="#">Terms of Service</a>
+            <a class="item" href="#">Privacy Policy</a>
         </div>
     </div>
 </div>
