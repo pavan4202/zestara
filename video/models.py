@@ -22,9 +22,9 @@ class VideoQuerySet(models.query.QuerySet):
 
     def get_search_list(self, q):
         if q:
-            return self.filter(title__contains=q).order_by('-create_time')
+            return self.filter(status='0', title__contains=q).order_by('-create_time')
         else:
-            return self.order_by('-create_time')
+            return self.filter(status='0').order_by('-create_time')
 
     def get_recommend_list(self):
         return self.filter(status=0).order_by('-view_count')[:4]
