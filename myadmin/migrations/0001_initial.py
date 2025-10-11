@@ -9,7 +9,6 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('chunked_upload', '0002_alter_chunkedupload_id'),
     ]
 
     operations = [

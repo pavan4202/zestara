@@ -20,7 +20,6 @@ from django.conf.urls.static import static
 from video import views
 
 urlpatterns = [
-    path('admin/clearcache/', include('clearcache.urls')),
     path('admin/', admin.site.urls),
     path('users/', include('users.urls')),
     path('myadmin/', include('myadmin.urls')),

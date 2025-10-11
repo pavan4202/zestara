@@ -25,3 +25,6 @@ class Feedback(models.Model):
 
     class Meta:
         db_table = "v_feedback"
+
+    def __str__(self):
+        return self.content
