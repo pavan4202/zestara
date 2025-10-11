@@ -15,11 +15,6 @@ import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-# (alternate) BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/3.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-8w)$pin*c_t78=q%n$)&)mf88)6(=5wp&2_j-zt*q$q$zvdbo%'
@@ -29,9 +24,7 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
-
 # Application definition
-
 INSTALLED_APPS = [
     'tests',
     'django.contrib.admin',
@@ -40,8 +33,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # Third-party apps
     'sorl.thumbnail',
     'chunked_upload',
+    # Local apps
     'users',
     'video',
     'myadmin',
@@ -58,16 +53,22 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-SITE_URL = 'https://zestara.in/'
-
+# The root URL configuration for the project.
 ROOT_URLCONF = 'zestara.urls'
 
+# The full URL of the website, used for generating absolute URLs.
+SITE_URL = 'https://zestara.in/'
+
+# Custom user model for the application.
 AUTH_USER_MODEL = 'users.User'
 
+# The URL to redirect to for login.
 LOGIN_URL = '/users/login'
 
+# The URL to redirect to after a successful login.
 LOGIN_REDIRECT_URL = '/video/index'
 
+# Enable debugging for the thumbnail generation library.
 THUMBNAIL_DEBUG = True
 
 TEMPLATES = [
@@ -86,12 +87,11 @@ TEMPLATES = [
     },
 ]
 
+# The WSGI application entry point.
 WSGI_APPLICATION = 'zestara.wsgi.application'
-
 
 # Database
 # https://docs.djangoproject.com/en/3.2/ref/settings/#databases
-
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -99,10 +99,8 @@ DATABASES = {
     }
 }
 
-AUTH_USER_MODEL = 'users.User'
-# Password validation   
+# Password validation
 # https://docs.djangoproject.com/en/3.2/ref/settings/#auth-password-validators
-
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -118,10 +116,8 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 # Internationalization
 # https://docs.djangoproject.com/en/3.2/topics/i18n/
-
 LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'UTC'
@@ -132,29 +128,23 @@ USE_L10N = True
 
 USE_TZ = True
 
-
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/3.2/howto/static-files/
-
 STATIC_URL = '/static/'
-
-STATICFILES_DIRS = (
+STATICFILES_DIRS = [
     os.path.join(BASE_DIR, "static"),
-    
-)
-# STATIC_ROOT = os.path.join(BASE_DIR, "static/")
+]
 
-# File upload path
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media').replace('\\','/')
-MEDIA_ROOT = os.path.join(BASE_DIR, 'upload').replace('\\','/')
+# Media files (user-uploaded content)
+MEDIA_ROOT = os.path.join(BASE_DIR, 'upload')
 MEDIA_URL = '/upload/'
 
-# Maximum upload video size
-CHUNKED_UPLOAD_MAX_BYTES = 100000000000000
+# Maximum size for uploaded video files.
+CHUNKED_UPLOAD_MAX_BYTES = 100 * 1024 * 1024 * 1024  # 100 GB
 
+# Email backend for sending emails.
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field
-
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
