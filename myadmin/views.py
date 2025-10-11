@@ -1,7 +1,7 @@
 import logging
 import smtplib
-
 import datetime
+
 from chunked_upload.views import ChunkedUploadView, ChunkedUploadCompleteView
 from django.conf import settings
 from django.contrib import messages
@@ -17,13 +17,25 @@ from comment.models import Comment
 from helpers import get_page_list, AdminUserRequiredMixin, ajax_required, SuperUserRequiredMixin, send_html_email
 from users.models import User, Feedback
 from video.models import Video, Classification
-from .forms import UserLoginForm, VideoPublishForm, VideoEditForm, UserAddForm, UserEditForm, ClassificationAddForm, \
-    ClassificationEditForm
+from .forms import (
+    UserLoginForm, VideoPublishForm, VideoEditForm, UserAddForm, UserEditForm,
+    ClassificationAddForm, ClassificationEditForm
+)
 from .models import MyChunkedUpload
 
 logger = logging.getLogger('my_logger')
 
+
 def login(request):
+    """Handles admin login.
+
+    Args:
+        request: The HttpRequest object.
+
+    Returns:
+        A redirect to the admin index on successful login, or renders the
+        login page with the form.
+    """
     if request.method == 'POST':
         form = UserLoginForm(request=request, data=request.POST)
         if form.is_valid():
@@ -34,95 +46,125 @@ def login(request):
             if user is not None and user.is_staff:
                 auth_login(request, user)
                 return redirect('myadmin:index')
-            else:
-                form.add_error('', 'Please enter an administrator account')
+            form.add_error(None, 'Please enter a valid administrator account.')
     else:
         form = UserLoginForm()
     return render(request, 'myadmin/login.html', {'form': form})
 
 
 def logout(request):
+    """Logs the admin user out.
+
+    Args:
+        request: The HttpRequest object.
+
+    Returns:
+        A redirect to the admin login page.
+    """
     auth_logout(request)
     return redirect('myadmin:login')
 
 
 class IndexView(AdminUserRequiredMixin, generic.View):
-    """
-    Overview data
-    """
+    """Displays an overview of website statistics."""
 
     def get(self, request):
+        """Handles GET requests and renders the admin index page.
+
+        Args:
+            request: The HttpRequest object.
+
+        Returns:
+            A rendered admin index page with statistics.
+        """
         video_count = Video.objects.get_count()
         video_has_published_count = Video.objects.get_published_count()
         video_not_published_count = Video.objects.get_not_published_count()
         user_count = User.objects.count()
-        user_today_count = User.objects.exclude(date_joined__lt=datetime.date.today()).count()
+        user_today_count = User.objects.filter(date_joined__gte=datetime.date.today()).count()
         comment_count = Comment.objects.get_count()
         comment_today_count = Comment.objects.get_today_count()
-        data = {"video_count": video_count,
-                "video_has_published_count": video_has_published_count,
-                "video_not_published_count": video_not_published_count,
-                "user_count": user_count,
-                "user_today_count": user_today_count,
-                "comment_count": comment_count,
-                "comment_today_count": comment_today_count}
+        data = {
+            "video_count": video_count,
+            "video_has_published_count": video_has_published_count,
+            "video_not_published_count": video_not_published_count,
+            "user_count": user_count,
+            "user_today_count": user_today_count,
+            "comment_count": comment_count,
+            "comment_today_count": comment_today_count,
+        }
         return render(self.request, 'myadmin/index.html', data)
 
 
 class AddVideoView(SuperUserRequiredMixin, TemplateView):
+    """A view for the page to add a new video."""
     template_name = 'myadmin/video_add.html'
 
 
-class MyChunkedUploadView(ChunkedUploadView): 
+class MyChunkedUploadView(ChunkedUploadView):
+    """Handles chunked file uploads."""
     model = MyChunkedUpload
     field_name = 'the_file'
 
 
 class MyChunkedUploadCompleteView(ChunkedUploadCompleteView):
+    """Handles the completion of a chunked file upload."""
     model = MyChunkedUpload
 
     def on_completion(self, uploaded_file, request):
-        print(('uploaded--->', uploaded_file.name))
+        """Actions to take when a file is completely uploaded."""
         pass
 
     def get_response_data(self, chunked_upload, request):
+        """Creates a new video object from the uploaded file.
+
+        Args:
+            chunked_upload: The ChunkedUpload object.
+            request: The HttpRequest object.
+
+        Returns:
+            A dictionary with the new video's ID.
+        """
         video = Video.objects.create(file=chunked_upload.file)
         return {'code': 0, 'video_id': video.id, 'msg': 'success'}
 
 
 class VideoPublishView(SuperUserRequiredMixin, generic.UpdateView):
+    """A view for publishing a video."""
     model = Video
     form_class = VideoPublishForm
     template_name = 'myadmin/video_publish.html'
 
     def get_context_data(self, **kwargs):
-        context = super(VideoPublishView, self).get_context_data(**kwargs)
-        clf_list = list(Classification.objects.all().values())
-        clf_data = {'clf_list':clf_list}
-        context.update(clf_data)
+        """Adds a list of classifications to the context."""
+        context = super().get_context_data(**kwargs)
+        context['clf_list'] = list(Classification.objects.all().values())
         return context
 
     def get_success_url(self):
+        """Redirects to a success page after publishing."""
         return reverse('myadmin:video_publish_success')
 
 
 class VideoPublishSuccessView(generic.TemplateView):
+    """Displays a success message after publishing a video."""
     template_name = 'myadmin/video_publish_success.html'
 
 
 class VideoEditView(SuperUserRequiredMixin, generic.UpdateView):
+    """A view for editing an existing video."""
     model = Video
     form_class = VideoEditForm
     template_name = 'myadmin/video_edit.html'
 
     def get_context_data(self, **kwargs):
-        context = super(VideoEditView, self).get_context_data(**kwargs)
-        clf_list = list(Classification.objects.all().values())
-        clf_data = {'clf_list':clf_list}
-        context.update(clf_data)
+        """Adds a list of classifications to the context."""
+        context = super().get_context_data(**kwargs)
+        context['clf_list'] = list(Classification.objects.all().values())
         return context
 
     def get_success_url(self):
+        """Redirects to the same edit page with a success message."""
         messages.success(self.request, "Saved successfully")
         return reverse('myadmin:video_edit', kwargs={'pk': self.kwargs['pk']})
 
@@ -130,15 +172,17 @@ class VideoEditView(SuperUserRequiredMixin, generic.UpdateView):
 @ajax_required
 @require_http_methods(["POST"])
 def video_delete(request):
+    """Handles AJAX requests to delete a video."""
     if not request.user.is_superuser:
         return JsonResponse({"code": 1, "msg": "No delete permission"})
-    video_id = request.POST['video_id']
-    instance = Video.objects.get(id=video_id)
+    video_id = request.POST.get('video_id')
+    instance = get_object_or_404(Video, id=video_id)
     instance.delete()
     return JsonResponse({"code": 0, "msg": "success"})
 
 
 class VideoListView(AdminUserRequiredMixin, generic.ListView):
+    """Displays a list of videos."""
     model = Video
     template_name = 'myadmin/video_list.html'
     context_object_name = 'video_list'
@@ -146,20 +190,22 @@ class VideoListView(AdminUserRequiredMixin, generic.ListView):
     q = ''
 
     def get_context_data(self, *, object_list=None, **kwargs):
-        context = super(VideoListView, self).get_context_data(**kwargs)
+        """Adds pagination and search query data to the context."""
+        context = super().get_context_data(**kwargs)
         paginator = context.get('paginator')
         page = context.get('page_obj')
-        page_list = get_page_list(paginator, page)
-        context['page_list'] = page_list
+        context['page_list'] = get_page_list(paginator, page)
         context['q'] = self.q
         return context
 
     def get_queryset(self):
+        """Returns a queryset of videos filtered by a search query."""
         self.q = self.request.GET.get("q", "")
         return Video.objects.get_search_list(self.q)
 
 
 class ClassificationListView(AdminUserRequiredMixin, generic.ListView):
+    """Displays a list of classifications."""
     model = Classification
     template_name = 'myadmin/classification_list.html'
     context_object_name = 'classification_list'
@@ -167,28 +213,33 @@ class ClassificationListView(AdminUserRequiredMixin, generic.ListView):
     q = ''
 
     def get_context_data(self, *, object_list=None, **kwargs):
-        context = super(ClassificationListView, self).get_context_data(**kwargs)
+        """Adds pagination and search query data to the context."""
+        context = super().get_context_data(**kwargs)
         paginator = context.get('paginator')
         page = context.get('page_obj')
-        page_list = get_page_list(paginator, page)
-        context['page_list'] = page_list
+        context['page_list'] = get_page_list(paginator, page)
         context['q'] = self.q
         return context
 
     def get_queryset(self):
+        """Returns a queryset of classifications filtered by a search query."""
         self.q = self.request.GET.get("q", "")
         return Classification.objects.filter(title__contains=self.q)
 
 
 class ClassificationAddView(SuperUserRequiredMixin, generic.View):
+    """A view for adding a new classification."""
+
     def get(self, request):
+        """Handles GET requests and displays the form."""
         form = ClassificationAddForm()
         return render(self.request, 'myadmin/classification_add.html', {'form': form})
 
     def post(self, request):
+        """Handles POST requests and saves the new classification."""
         form = ClassificationAddForm(data=request.POST)
         if form.is_valid():
-            form.save(commit=True)
+            form.save()
             return render(self.request, 'myadmin/classification_add_success.html')
         return render(self.request, 'myadmin/classification_add.html', {'form': form})
 
@@ -196,25 +247,29 @@ class ClassificationAddView(SuperUserRequiredMixin, generic.View):
 @ajax_required
 @require_http_methods(["POST"])
 def classification_delete(request):
+    """Handles AJAX requests to delete a classification."""
     if not request.user.is_superuser:
         return JsonResponse({"code": 1, "msg": "No delete permission"})
-    classification_id = request.POST['classification_id']
-    instance = Classification.objects.get(id=classification_id)
+    classification_id = request.POST.get('classification_id')
+    instance = get_object_or_404(Classification, id=classification_id)
     instance.delete()
     return JsonResponse({"code": 0, "msg": "success"})
 
 
 class ClassificationEditView(SuperUserRequiredMixin, generic.UpdateView):
+    """A view for editing an existing classification."""
     model = Classification
     form_class = ClassificationEditForm
     template_name = 'myadmin/classification_edit.html'
 
     def get_success_url(self):
+        """Redirects to the same edit page with a success message."""
         messages.success(self.request, "Saved successfully")
         return reverse('myadmin:classification_edit', kwargs={'pk': self.kwargs['pk']})
 
 
 class CommentListView(AdminUserRequiredMixin, generic.ListView):
+    """Displays a list of comments."""
     model = Comment
     template_name = 'myadmin/comment_list.html'
     context_object_name = 'comment_list'
@@ -222,15 +277,16 @@ class CommentListView(AdminUserRequiredMixin, generic.ListView):
     q = ''
 
     def get_context_data(self, *, object_list=None, **kwargs):
-        context = super(CommentListView, self).get_context_data(**kwargs)
+        """Adds pagination and search query data to the context."""
+        context = super().get_context_data(**kwargs)
         paginator = context.get('paginator')
         page = context.get('page_obj')
-        page_list = get_page_list(paginator, page)
-        context['page_list'] = page_list
+        context['page_list'] = get_page_list(paginator, page)
         context['q'] = self.q
         return context
 
     def get_queryset(self):
+        """Returns a queryset of comments filtered by a search query."""
         self.q = self.request.GET.get("q", "")
         return Comment.objects.filter(content__contains=self.q).order_by('-timestamp')
 
@@ -238,15 +294,17 @@ class CommentListView(AdminUserRequiredMixin, generic.ListView):
 @ajax_required
 @require_http_methods(["POST"])
 def comment_delete(request):
+    """Handles AJAX requests to delete a comment."""
     if not request.user.is_superuser:
         return JsonResponse({"code": 1, "msg": "No delete permission"})
-    comment_id = request.POST['comment_id']
-    instance = Comment.objects.get(id=comment_id)
+    comment_id = request.POST.get('comment_id')
+    instance = get_object_or_404(Comment, id=comment_id)
     instance.delete()
     return JsonResponse({"code": 0, "msg": "success"})
 
 
 class UserListView(AdminUserRequiredMixin, generic.ListView):
+    """Displays a list of users."""
     model = User
     template_name = 'myadmin/user_list.html'
     context_object_name = 'user_list'
@@ -254,25 +312,30 @@ class UserListView(AdminUserRequiredMixin, generic.ListView):
     q = ''
 
     def get_context_data(self, *, object_list=None, **kwargs):
-        context = super(UserListView, self).get_context_data(**kwargs)
+        """Adds pagination and search query data to the context."""
+        context = super().get_context_data(**kwargs)
         paginator = context.get('paginator')
         page = context.get('page_obj')
-        page_list = get_page_list(paginator, page)
-        context['page_list'] = page_list
+        context['page_list'] = get_page_list(paginator, page)
         context['q'] = self.q
         return context
 
     def get_queryset(self):
+        """Returns a queryset of users filtered by a search query."""
         self.q = self.request.GET.get("q", "")
         return User.objects.filter(username__contains=self.q).order_by('-date_joined')
 
 
 class UserAddView(SuperUserRequiredMixin, generic.View):
+    """A view for adding a new user."""
+
     def get(self, request):
+        """Handles GET requests and displays the form."""
         form = UserAddForm()
         return render(self.request, 'myadmin/user_add.html', {'form': form})
 
     def post(self, request):
+        """Handles POST requests and saves the new user."""
         form = UserAddForm(data=request.POST)
         if form.is_valid():
             user = form.save(commit=False)
@@ -284,11 +347,13 @@ class UserAddView(SuperUserRequiredMixin, generic.View):
 
 
 class UserEditView(SuperUserRequiredMixin, generic.UpdateView):
+    """A view for editing an existing user."""
     model = User
     form_class = UserEditForm
     template_name = 'myadmin/user_edit.html'
 
     def get_success_url(self):
+        """Redirects to the same edit page with a success message."""
         messages.success(self.request, "Saved successfully")
         return reverse('myadmin:user_edit', kwargs={'pk': self.kwargs['pk']})
 
@@ -296,47 +361,54 @@ class UserEditView(SuperUserRequiredMixin, generic.UpdateView):
 @ajax_required
 @require_http_methods(["POST"])
 def user_delete(request):
+    """Handles AJAX requests to delete a user."""
     if not request.user.is_superuser:
         return JsonResponse({"code": 1, "msg": "No delete permission"})
-    user_id = request.POST['user_id']
-    instance = User.objects.get(id=user_id)
+    user_id = request.POST.get('user_id')
+    instance = get_object_or_404(User, id=user_id)
     if instance.is_superuser:
-        return JsonResponse({"code": 1, "msg": "Cannot delete administrator"})
+        return JsonResponse({"code": 1, "msg": "Cannot delete an administrator."})
+    if instance.is_staff and not request.user.is_superuser:
+        return JsonResponse({"code": 1, "msg": "You do not have permission to delete staff users."})
     instance.delete()
     return JsonResponse({"code": 0, "msg": "success"})
 
 
 class SubscribeView(SuperUserRequiredMixin, generic.View):
+    """A view for sending subscription emails."""
 
     def get(self, request):
+        """Displays a list of published videos to choose from."""
         video_list = Video.objects.get_published_list()
-        return render(request, "myadmin/subscribe.html" ,{'video_list':video_list})
+        return render(request, "myadmin/subscribe.html", {'video_list': video_list})
 
     def post(self, request):
+        """Sends an email to all subscribed users."""
         if not request.user.is_superuser:
             return JsonResponse({"code": 1, "msg": "No permission"})
-        video_id = request.POST['video_id']
-        video = Video.objects.get(id=video_id)
+        video_id = request.POST.get('video_id')
+        video = get_object_or_404(Video, id=video_id)
         subject = video.title
-        context = {'video': video,'site_url':settings.SITE_URL}
+        context = {'video': video, 'site_url': settings.SITE_URL}
         html_message = render_to_string('myadmin/mail_template.html', context)
-        email_list = User.objects.filter(subscribe=True).values_list('email',flat=True)
-        # 分组
-        email_list = [email_list[i:i + 2] for i in range(0, len(email_list), 2)]
+        email_list = list(User.objects.filter(subscribe=True).values_list('email', flat=True))
 
-        if email_list:
-            for to_list in email_list:
-                try:
-                    send_html_email(subject, html_message, to_list)
-                except smtplib.SMTPException as e:
-                    logger.error(e)
-                    return JsonResponse({"code": 1, "msg": "Failed to send"})
-            return JsonResponse({"code": 0, "msg": "success"})
-        else:
-            return JsonResponse({"code": 1, "msg": "Mailing list is empty"})
+        if not email_list:
+            return JsonResponse({"code": 1, "msg": "Mailing list is empty."})
+
+        # Send emails in chunks to avoid overwhelming the server
+        for i in range(0, len(email_list), 2):
+            to_list = email_list[i:i + 2]
+            try:
+                send_html_email(subject, html_message, to_list)
+            except smtplib.SMTPException as e:
+                logger.error(f"Failed to send email: {e}")
+                return JsonResponse({"code": 1, "msg": "Failed to send emails."})
+        return JsonResponse({"code": 0, "msg": "success"})
 
 
 class FeedbackListView(AdminUserRequiredMixin, generic.ListView):
+    """Displays a list of user feedback."""
     model = Feedback
     template_name = 'myadmin/feedback_list.html'
     context_object_name = 'feedback_list'
@@ -344,15 +416,16 @@ class FeedbackListView(AdminUserRequiredMixin, generic.ListView):
     q = ''
 
     def get_context_data(self, *, object_list=None, **kwargs):
-        context = super(FeedbackListView, self).get_context_data(**kwargs)
+        """Adds pagination and search query data to the context."""
+        context = super().get_context_data(**kwargs)
         paginator = context.get('paginator')
         page = context.get('page_obj')
-        page_list = get_page_list(paginator, page)
-        context['page_list'] = page_list
+        context['page_list'] = get_page_list(paginator, page)
         context['q'] = self.q
         return context
 
     def get_queryset(self):
+        """Returns a queryset of feedback filtered by a search query."""
         self.q = self.request.GET.get("q", "")
         return Feedback.objects.filter(content__contains=self.q).order_by('-timestamp')
 
@@ -360,10 +433,10 @@ class FeedbackListView(AdminUserRequiredMixin, generic.ListView):
 @ajax_required
 @require_http_methods(["POST"])
 def feedback_delete(request):
+    """Handles AJAX requests to delete feedback."""
     if not request.user.is_superuser:
         return JsonResponse({"code": 1, "msg": "No delete permission"})
-    feedback_id = request.POST['feedback_id']
-    instance = Feedback.objects.get(id=feedback_id)
+    feedback_id = request.POST.get('feedback_id')
+    instance = get_object_or_404(Feedback, id=feedback_id)
     instance.delete()
     return JsonResponse({"code": 0, "msg": "success"})
-

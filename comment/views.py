@@ -10,49 +10,53 @@ from django.template.loader import render_to_string
 from video.forms import CommentForm
 from video.models import Video
 
-# Create your views here.
 
-def submit_comment(request,pk):
+def submit_comment(request, pk):
+    """Handles the submission of a new comment on a video.
 
-    video = get_object_or_404(Video, pk = pk)
+    Args:
+        request: The HttpRequest object.
+        pk (int): The primary key of the video being commented on.
+
+    Returns:
+        A redirect to the video detail page.
+    """
+    video = get_object_or_404(Video, pk=pk)
     form = CommentForm(data=request.POST)
 
     if form.is_valid():
-        # print('success')
         new_comment = form.save(commit=False)
         new_comment.user = request.user
         new_comment.nickname = request.user.nickname
-        new_comment.avatar = request.user.avatar
+        new_comment.avatar = request.user.avatar.url if request.user.avatar else ''
         new_comment.video = video
         new_comment.save()
 
-        data = dict()
-        data['nickname'] = request.user.nickname
-        data['avatar'] = request.user.avatar
-        data['timestamp'] = datetime.fromtimestamp(datetime.now().timestamp())
-        data['content'] = new_comment.content
-
-        comments = list()
-        comments.append(data)
-
-        html = render_to_string(
-            "comment/comment_single.html", {"comments": comments})
-
-        # remove the "html": html" to remove json code in the new page of the redirect
-        #return JsonResponse({"code":0,"html": html})
-    #return JsonResponse({"code":1,'msg':'Comment failed!'})
-    return render(request, 'video/detail.html')
+    return redirect('video:detail', pk=pk)
 
 
 def get_comments(request):
+    """Retrieves comments for a video via an AJAX request.
+
+    This view is designed to be called asynchronously to load comments on a
+    video page.
+
+    Args:
+        request: The HttpRequest object.
+
+    Returns:
+        A JsonResponse containing the rendered HTML for the comments and the
+        total comment count.
+    """
     if not request.is_ajax():
-        return HttpResponseBadRequest()
+        return HttpResponseBadRequest("AJAX request required.")
+
     page = request.GET.get('page')
     page_size = request.GET.get('page_size')
     video_id = request.GET.get('video_id')
     video = get_object_or_404(Video, pk=video_id)
     comments = video.comment_set.order_by('-timestamp').all()
-    comment_count = len(comments)
+    comment_count = comments.count()
 
     paginator = Paginator(comments, page_size)
     try:
@@ -62,16 +66,14 @@ def get_comments(request):
     except EmptyPage:
         rows = []
 
-    if len(rows) > 0:
-        code = 0
+    html = ""
+    if rows:
         html = render_to_string(
-            "comment/comment_single.html", {"comments": rows})
-    else:
-        code = 1
-        html = ""
+            "comment/comment_single.html", {"comments": rows}
+        )
 
     return JsonResponse({
-        "code":code,
+        "code": 0 if html else 1,
         "html": html,
-        "comment_count": comment_count
+        "comment_count": comment_count,
     })

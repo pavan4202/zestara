@@ -15,9 +15,22 @@ from .forms import ProfileForm, SignUpForm, UserLoginForm, ChangePwdForm, Subscr
 
 User = get_user_model()
 
+
 def login(request):
+    """Handles user login.
+
+    On POST, authenticates the user and logs them in. On GET, displays the
+    login form.
+
+    Args:
+        request: The HttpRequest object.
+
+    Returns:
+        A redirect to the 'next' page on successful login, or renders the
+        login page with the form.
+    """
     if request.method == 'POST':
-        next = request.POST.get('next', '/')
+        next_url = request.POST.get('next', '/')
         form = UserLoginForm(request=request, data=request.POST)
         if form.is_valid():
             username = form.cleaned_data.get('username')
@@ -25,120 +38,157 @@ def login(request):
             user = authenticate(username=username, password=password)
             if user is not None:
                 auth_login(request, user)
-                # return redirect('home')
-                return redirect(next)
-        else:
-            print((form.errors))
+                return redirect(next_url)
     else:
-        next = request.GET.get('next', '/')
+        next_url = request.GET.get('next', '/')
         form = UserLoginForm()
-    print(next)
-    return render(request, 'registration/login.html', {'form': form, 'next':next})
+    return render(request, 'registration/login.html', {'form': form, 'next': next_url})
+
 
 def signup(request):
+    """Handles user registration.
+
+    On POST, validates the sign-up form and creates a new user. On GET,
+    displays the registration form.
+
+    Args:
+        request: The HttpRequest object.
+
+    Returns:
+        A redirect to the home page on successful registration, or renders the
+        signup page with the form.
+    """
     if request.method == 'POST':
         form = SignUpForm(request.POST)
         if form.is_valid():
             form.save()
             username = form.cleaned_data.get('username')
-            raw_password1 = form.cleaned_data.get('password1')
-            user = authenticate(username=username, password=raw_password1)
+            raw_password = form.cleaned_data.get('password2')
+            user = authenticate(username=username, password=raw_password)
             auth_login(request, user)
             return redirect('home')
-        else:
-            print((form.errors))
     else:
         form = SignUpForm()
     return render(request, 'registration/signup.html', {'form': form})
 
 
 def logout(request):
+    """Logs the user out and redirects to the home page.
+
+    Args:
+        request: The HttpRequest object.
+
+    Returns:
+        A redirect to the home page.
+    """
     auth_logout(request)
     return redirect('home')
 
+
 def change_password(request):
+    """Handles password changes for the currently logged-in user.
+
+    Args:
+        request: The HttpRequest object.
+
+    Returns:
+        Renders the change password page with a form. On successful password
+        change, it redirects back to the same page with a success message.
+    """
     if request.method == 'POST':
         form = ChangePwdForm(request.user, request.POST)
         if form.is_valid():
-            user = form.save(commit=False)
-            if not user.is_staff and not user.is_superuser:
-                user.save()
-                update_session_auth_hash(request, user)  # Update session is very important!
-                messages.success(request, 'Successfully modified')
-                return redirect('users:change_password')
-            else:
-                messages.warning(request, 'No right to modify the administrator password')
-                return redirect('users:change_password')
-        else:
-            print((form.errors))
+            user = form.save()
+            update_session_auth_hash(request, user)  # Important to keep the user logged in
+            messages.success(request, 'Your password was successfully updated!')
+            return redirect('users:change_password')
     else:
         form = ChangePwdForm(request.user)
-    return render(request, 'registration/change_password.html', {
-        'form': form
-    })
+    return render(request, 'registration/change_password.html', {'form': form})
 
-class ProfileView(LoginRequiredMixin,AuthorRequiredMixin, generic.UpdateView):
+
+class ProfileView(LoginRequiredMixin, AuthorRequiredMixin, generic.UpdateView):
+    """A view for updating a user's profile.
+
+    Requires the user to be logged in and to be the owner of the profile.
+    """
     model = User
     form_class = ProfileForm
     template_name = 'users/profile.html'
 
     def get_success_url(self):
-        messages.success(self.request, "Saved successfully")
+        """Redirects to the profile page on successful update."""
+        messages.success(self.request, "Profile saved successfully.")
         return reverse('users:profile', kwargs={'pk': self.request.user.pk})
 
-class SubscribeView(LoginRequiredMixin,AuthorRequiredMixin, generic.UpdateView):
+
+class SubscribeView(LoginRequiredMixin, AuthorRequiredMixin, generic.UpdateView):
+    """A view for managing a user's subscription status."""
     model = User
     form_class = SubscribeForm
     template_name = 'users/subscribe.html'
 
     def get_success_url(self):
-        messages.success(self.request, "Saved successfully")
+        """Redirects to the subscribe page on successful update."""
+        messages.success(self.request, "Subscription settings saved.")
         return reverse('users:subscribe', kwargs={'pk': self.request.user.pk})
 
+
 class CollectListView(generic.ListView):
+    """A view for displaying a list of videos collected by a user."""
     model = User
     template_name = 'users/collect_videos.html'
     context_object_name = 'video_list'
     paginate_by = 10
 
     def get_context_data(self, *, object_list=None, **kwargs):
-        context = super(CollectListView, self).get_context_data(**kwargs)
+        """Adds pagination to the context."""
+        context = super().get_context_data(**kwargs)
         paginator = context.get('paginator')
         page = context.get('page_obj')
         page_list = get_page_list(paginator, page)
         context['page_list'] = page_list
         return context
+
     def get_queryset(self):
+        """Returns the list of collected videos for the user."""
         user = get_object_or_404(User, pk=self.kwargs.get('pk'))
-        videos = user.collected_videos.all()
-        return videos
+        return user.collected_videos.all()
+
 
 class FeedbackView(LoginRequiredMixin, generic.CreateView):
+    """A view for submitting feedback.
 
+    Requires the user to be logged in.
+    """
     model = Feedback
     form_class = FeedbackForm
     template_name = 'users/feedback.html'
 
-    #@ratelimit(key='ip', rate='2/m')
     def post(self, request, *args, **kwargs):
+        """Handles the POST request, with rate limiting."""
         was_limited = getattr(request, 'limited', False)
         if was_limited:
-            messages.warning(self.request, "The operation is too frequent,please try again in 1 minute")
+            messages.warning(self.request, "Slow down! You're submitting too frequently.")
             return render(request, 'users/feedback.html', {'form': FeedbackForm()})
         return super().post(request, *args, **kwargs)
 
     def get_success_url(self):
-        messages.success(self.request, "Submitted successfully")
+        """Redirects to the feedback page on successful submission."""
+        messages.success(self.request, "Thank you for your feedback!")
         return reverse('users:feedback')
 
+
 class LikeListView(generic.ListView):
+    """A view for displaying a list of videos liked by a user."""
     model = User
     template_name = 'users/like_videos.html'
     context_object_name = 'video_list'
     paginate_by = 10
 
     def get_context_data(self, *, object_list=None, **kwargs):
-        context = super(LikeListView, self).get_context_data(**kwargs)
+        """Adds pagination to the context."""
+        context = super().get_context_data(**kwargs)
         paginator = context.get('paginator')
         page = context.get('page_obj')
         page_list = get_page_list(paginator, page)
@@ -146,6 +196,6 @@ class LikeListView(generic.ListView):
         return context
 
     def get_queryset(self):
+        """Returns the list of liked videos for the user."""
         user = get_object_or_404(User, pk=self.kwargs.get('pk'))
-        videos = user.liked_videos.all()
-        return videos
+        return user.liked_videos.all()

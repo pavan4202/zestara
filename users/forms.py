@@ -5,120 +5,157 @@ from .models import User, Feedback
 
 
 def avatar_file_size(value):
+    """Validates that the avatar file size does not exceed a given limit.
+
+    Args:
+        value: The file object to validate.
+
+    Raises:
+        ValidationError: If the file size is larger than the limit.
+    """
     limit = 5 * 1024 * 1024
     if value.size > limit:
-        raise ValidationError('The avatar file is too large, please limit it to 2MB')
+        raise ValidationError('The avatar file is too large, please limit it to 5MB.')
+
 
 class ProfileForm(forms.ModelForm):
-    nickname = forms.CharField(min_length=1,max_length=20,required=False,
-                               error_messages={
-                                   'min_length':'Nickname is at least 4 characters',
-                                   'min_length':'Nickname cannot be more than 20 characters',
-                               },
-                               widget=forms.TextInput())
-    avatar = forms.ImageField(required=False, validators=[avatar_file_size],
-                              widget=forms.FileInput(attrs={'class' : 'n'}))
-    email = forms.EmailField(required=True,
-                             error_messages={
-                                 'invalid': 'Please enter a valid email address',
-                             },
-                             widget=forms.EmailInput())
-    gender = forms.CharField(min_length=1,max_length=1,required=False,
-                             widget=forms.HiddenInput())
-
-    mobile = forms.CharField(min_length=10,max_length=10,required=False,
-                             error_messages={
-                                 'min_length':'Please enter an 11-digit mobile phone number',
-                                 'max_length':'Please enter 11-digit mobile phone number',
-                             },
-                             widget=forms.NumberInput())
+    """A form for updating a user's profile information."""
+    nickname = forms.CharField(
+        min_length=1, max_length=20, required=False,
+        error_messages={
+            'min_length': 'Nickname must be at least 1 character long.',
+            'max_length': 'Nickname cannot be more than 20 characters long.',
+        },
+        widget=forms.TextInput()
+    )
+    avatar = forms.ImageField(
+        required=False, validators=[avatar_file_size],
+        widget=forms.FileInput(attrs={'class': 'n'})
+    )
+    email = forms.EmailField(
+        required=True,
+        error_messages={'invalid': 'Please enter a valid email address.'},
+        widget=forms.EmailInput()
+    )
+    gender = forms.CharField(
+        min_length=1, max_length=1, required=False,
+        widget=forms.HiddenInput()
+    )
+    mobile = forms.CharField(
+        min_length=10, max_length=10, required=False,
+        error_messages={
+            'min_length': 'Please enter a valid 10-digit mobile number.',
+            'max_length': 'Please enter a valid 10-digit mobile number.',
+        },
+        widget=forms.NumberInput()
+    )
 
     class Meta:
+        """Metadata for the ProfileForm."""
         model = User
         fields = ['nickname', 'avatar', 'email', 'gender', 'mobile']
 
 
 class UserLoginForm(AuthenticationForm):
-    username = forms.CharField(min_length=4,max_length=30,
-                               error_messages={
-                                   'min_length':'User name is not less than 4 characters',
-                                   'max_length':'User name cannot be more than 30 characters',
-                                   'required':'User name cannot be empty',
-                               },
-                               widget=forms.TextInput(attrs={'placeholder': 'please enter user name'}))
-    password = forms.CharField(min_length = 4, max_length=30,
-                               error_messages={
-                                   'min_length':'Password is cannot be less than 8 characters',
-                                   'max_length':'Password cannot be more than 30 characters',
-                                   'required':'Password cannot be empty',
-                               },
-                               widget=forms.PasswordInput(attrs={'placeholder': 'Please enter the password'}))
+    """A form for authenticating users."""
+    username = forms.CharField(
+        min_length=4, max_length=30,
+        error_messages={
+            'min_length': 'Username must be at least 4 characters long.',
+            'max_length': 'Username cannot be more than 30 characters long.',
+            'required': 'Username is required.',
+        },
+        widget=forms.TextInput(attrs={'placeholder': 'Enter your username'})
+    )
+    password = forms.CharField(
+        min_length=4, max_length=30,
+        error_messages={
+            'min_length': 'Password must be at least 4 characters long.',
+            'max_length': 'Password cannot be more than 30 characters long.',
+            'required': 'Password is required.',
+        },
+        widget=forms.PasswordInput(attrs={'placeholder': 'Enter your password'})
+    )
 
     class Meta:
+        """Metadata for the UserLoginForm."""
         model = User
         fields = ['username', 'password']
 
-    error_messages = {'invalid_login': 'wrong user name or password', }
+    error_messages = {'invalid_login': 'Invalid username or password.'}
 
 
 class SignUpForm(UserCreationForm):
-    username = forms.CharField(min_length=4,max_length=30,
-                               error_messages={
-                                   'min_length':'User name is not less than 4 characters',
-                                   'max_length':'User name cannot be more than 30 characters',
-                                   'required':'User name cannot be empty',
-                               },
-                               widget=forms.TextInput(attrs={'placeholder': 'please enter user name'}))
-    password1 = forms.CharField(min_length=4, max_length=30,
-                                error_messages={
-                                    'min_length':'Password is not less than 8 characters',
-                                    'max_length':'Password cannot be more than 30 characters',
-                                    'required':'Password cannot be empty',
-                                },
-                                widget=forms.PasswordInput(attrs={'placeholder': 'Please enter the password'}))
-    password2 = forms.CharField(min_length=4,max_length=30,
-                                error_messages={
-                                    'min_length':'Password is not less than 8 characters',
-                                    'max_length':'Password cannot be more than 30 characters',
-                                    'required':'Password cannot be empty',
-                                },
-                                widget=forms.PasswordInput(attrs={'placeholder': 'Please confirm your password'}))
+    """A form for creating new user accounts."""
+    username = forms.CharField(
+        min_length=4, max_length=30,
+        error_messages={
+            'min_length': 'Username must be at least 4 characters long.',
+            'max_length': 'Username cannot be more than 30 characters long.',
+            'required': 'Username is required.',
+        },
+        widget=forms.TextInput(attrs={'placeholder': 'Choose a username'})
+    )
+    password2 = forms.CharField(
+        min_length=4, max_length=30,
+        error_messages={
+            'min_length': 'Password must be at least 4 characters long.',
+            'max_length': 'Password cannot be more than 30 characters long.',
+            'required': 'Password confirmation is required.',
+        },
+        widget=forms.PasswordInput(attrs={'placeholder': 'Confirm your password'})
+    )
 
     class Meta:
+        """Metadata for the SignUpForm."""
         model = User
-        fields = ('username', 'password1', 'password2',)
+        fields = ('username',)
 
-    error_messages = {'password_mismatch': 'The two passwords are inconsistent', }
+    error_messages = {'password_mismatch': 'The two passwords do not match.'}
 
 
 class ChangePwdForm(PasswordChangeForm):
-    old_password = forms.CharField(error_messages={'required':'Cannot be empty',},
-        widget=forms.PasswordInput(attrs={'placeholder':'Please enter the old password'})
+    """A form for changing a user's password."""
+    old_password = forms.CharField(
+        error_messages={'required': 'Old password is required.'},
+        widget=forms.PasswordInput(attrs={'placeholder': 'Enter your old password'})
     )
-    new_password1 = forms.CharField(error_messages={'required':'Cannot be empty',},
-        widget=forms.PasswordInput(attrs={'placeholder':'Please enter a new password'})
+    new_password1 = forms.CharField(
+        error_messages={'required': 'New password is required.'},
+        widget=forms.PasswordInput(attrs={'placeholder': 'Enter your new password'})
     )
-    new_password2 = forms.CharField(error_messages={'required':'Cannot be empty',},
-        widget=forms.PasswordInput(attrs={'placeholder':'Please enter the confirmation password'})
+    new_password2 = forms.CharField(
+        error_messages={'required': 'Please confirm your new password.'},
+        widget=forms.PasswordInput(attrs={'placeholder': 'Confirm your new password'})
     )
+
 
 class SubscribeForm(forms.ModelForm):
+    """A form for managing a user's subscription status."""
 
     class Meta:
+        """Metadata for the SubscribeForm."""
         model = User
         fields = ['subscribe']
 
 
 class FeedbackForm(forms.ModelForm):
-    content = forms.CharField(min_length=4,max_length=200,
-                               error_messages={
-                                   'min_length':'At least 4 characters',
-                                   'max_length':'Cannot be more than 200 characters',
-                                   'required':'Content cannot be empty'
-                               },
-                               widget=forms.Textarea(attrs={'placeholder': 'Please enter content'}))
-    contact = forms.CharField(required=False,
-                              widget=forms.TextInput(attrs={'placeholder':'Please enter contact information'}))
+    """A form for submitting user feedback."""
+    content = forms.CharField(
+        min_length=4, max_length=200,
+        error_messages={
+            'min_length': 'Feedback must be at least 4 characters long.',
+            'max_length': 'Feedback cannot be more than 200 characters long.',
+            'required': 'Feedback content is required.',
+        },
+        widget=forms.Textarea(attrs={'placeholder': 'Enter your feedback'})
+    )
+    contact = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'Enter your contact information (optional)'})
+    )
+
     class Meta:
+        """Metadata for the FeedbackForm."""
         model = Feedback
         fields = ['content', 'contact']

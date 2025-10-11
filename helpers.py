@@ -10,17 +10,18 @@ from django.views.generic import View
 
 
 def get_page_list(paginator, page):
+    """Generates a list of page numbers for pagination.
 
+    This function creates a list of up to 10 page numbers to display in a
+    pagination control, centered around the current page.
+
+    Args:
+        paginator: The Paginator object.
+        page: The current Page object.
+
+    Returns:
+        A list of page numbers.
     """
-    Paging logic
-    if page number>=10:
-        When the current page<=5, the starting page is 1
-        When the current page>(total pages-5), the starting page is (total pages-9)
-        In other cases, the starting page is (current page -5)
-    """
-
-    page_list = []
-
     if paginator.num_pages > 10:
         if page.number <= 5:
             start_page = 1
@@ -28,83 +29,83 @@ def get_page_list(paginator, page):
             start_page = paginator.num_pages - 9
         else:
             start_page = page.number - 5
-
-        for i in range(start_page, start_page + 10):
-            page_list.append(i)
+        page_list = list(range(start_page, start_page + 10))
     else:
-        for i in range(1, paginator.num_pages + 1):
-            page_list.append(i)
+        page_list = list(range(1, paginator.num_pages + 1))
 
     return page_list
 
+
 def ajax_required(f):
-    """Not a mixin, but a nice decorator to validate than a request is AJAX"""
+    """A decorator to ensure that a view is only accessible via AJAX requests."""
     def wrap(request, *args, **kwargs):
         if not request.is_ajax():
-            return HttpResponseBadRequest()
-
+            return HttpResponseBadRequest("AJAX request required.")
         return f(request, *args, **kwargs)
 
     wrap.__doc__ = f.__doc__
     wrap.__name__ = f.__name__
     return wrap
 
+
 def send_html_email(subject, html_message, to_list):
+    """Sends an email with an HTML body.
+
+    Args:
+        subject (str): The subject of the email.
+        html_message (str): The HTML content of the email.
+        to_list (list): A list of recipient email addresses.
+    """
     plain_message = strip_tags(html_message)
     from_email = settings.EMAIL_HOST_USER
     send_mail(subject, plain_message, from_email, to_list, html_message=html_message)
 
 
 def send_email(subject, content, to_list):
+    """Sends a plain text email to multiple recipients.
 
-    """
-    Example:
-    subject = 'test subject'
-    content = 'hello, this is content'
-    to_list = ['abc@qq.com','abcd@163.com']
-    send_email(subject, content, to_list)
+    Args:
+        subject (str): The subject of the email.
+        content (str): The plain text content of the email.
+        to_list (list): A list of recipient email addresses.
 
+    Returns:
+        An HttpResponse indicating success or failure.
     """
     try:
         message = (subject, content, settings.EMAIL_HOST_USER, to_list)
-        # do not forget set password
-        print("--> is sending email")
         send_mass_mail((message,))
-    except smtplib.SMTPException :
-        print("--> send fail")
+    except smtplib.SMTPException as e:
+        print(f"Failed to send email: {e}")
         return HttpResponse("fail")
-    else:
-        print("--> send success")
-        return HttpResponse("success")
+    return HttpResponse("success")
 
 
 class AuthorRequiredMixin(View):
-    def dispatch(self, request, *args, **kwargs):
-        obj = self.get_object()
-        if obj != self.request.user:
-            raise PermissionDenied
+    """A mixin to ensure that the current user is the author of the object."""
 
+    def dispatch(self, request, *args, **kwargs):
+        """Checks if the request user is the same as the object's user."""
+        if self.get_object() != self.request.user:
+            raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)
 
 
 class AdminUserRequiredMixin(View):
-    """
-    管理员拦截器
-    """
+    """A mixin to ensure that the current user is a staff member."""
+
     def dispatch(self, request, *args, **kwargs):
+        """Redirects to the admin login page if the user is not staff."""
         if not self.request.user.is_staff:
             return redirect('myadmin:login')
-
         return super().dispatch(request, *args, **kwargs)
 
 
 class SuperUserRequiredMixin(View):
-    """
-    超级用户拦截器
-    """
+    """A mixin to ensure that the current user is a superuser."""
+
     def dispatch(self, request, *args, **kwargs):
+        """Returns a 'Permission Denied' response if the user is not a superuser."""
         if not self.request.user.is_superuser:
-            return HttpResponse('无权限')
-
+            return HttpResponse('Permission Denied')
         return super().dispatch(request, *args, **kwargs)
-

@@ -7,151 +7,188 @@ from video.models import Video, Classification
 
 
 class UserLoginForm(AuthenticationForm):
-    username = forms.CharField(min_length=4,max_length=30,
-                               error_messages={
-                                   'min_length': 'User name should not be less than 4 characters',
-                                   'max_length': 'User name cannot be more than 30 characters',
-                                   'required': 'Username can not be empty',
-                               },
-                               widget=forms.TextInput(attrs={'placeholder': 'please enter user name'}))
-    password = forms.CharField(#min_length=8,
+    """A form for authenticating admin users."""
+    username = forms.CharField(
+        min_length=4, max_length=30,
+        error_messages={
+            'min_length': 'Username must be at least 4 characters long.',
+            'max_length': 'Username cannot be more than 30 characters long.',
+            'required': 'Username is required.',
+        },
+        widget=forms.TextInput(attrs={'placeholder': 'Enter your username'})
+    )
+    password = forms.CharField(
         max_length=30,
-                               error_messages={
-                                   'min_length': 'Password must be no less than 8 characters',
-                                   'max_length': 'Password cannot be more than 30 characters',
-                                   'required': 'password can not be blank',
-                               },
-                               widget=forms.PasswordInput(attrs={'placeholder': 'Please enter the password'}))
+        error_messages={
+            'max_length': 'Password cannot be more than 30 characters long.',
+            'required': 'Password is required.',
+        },
+        widget=forms.PasswordInput(attrs={'placeholder': 'Enter your password'})
+    )
 
     class Meta:
+        """Metadata for the UserLoginForm."""
         model = User
         fields = ['username', 'password']
 
-    error_messages = {'invalid_login': 'wrong user name or password', }
+    error_messages = {'invalid_login': 'Invalid username or password.'}
 
 
 class VideoPublishForm(forms.ModelForm):
-    title = forms.CharField(min_length=4, max_length=200, required=True,
-                              error_messages={
-                                  'min_length': 'min length is 4 characters',
-                                  'max_length': 'max length is 200 characters',
-                                  'required': 'Title is required'
-                              },
-                              widget=forms.TextInput(attrs={'placeholder': 'Title'}))
-    desc = forms.CharField(min_length=4, max_length=200, required=True,
-                              error_messages={
-                                  'min_length': 'min length is 4 characters',
-                                  'max_length': 'max length is 200 characters',
-                                  'required': 'description is required'
-                              },
-                              widget=forms.Textarea(attrs={'placeholder': 'description is required'}))
-    cover = forms.ImageField(required=True,
-                             error_messages={
-                                 'required': 'Cover cannot be empty'
-                             },
-                             widget=forms.FileInput(attrs={'class' : 'n'}))
-    status = forms.CharField(min_length=1, max_length=1, required=False,
-                             widget=forms.HiddenInput(attrs={'value':'0'}))
+    """A form for publishing a new video."""
+    title = forms.CharField(
+        min_length=4, max_length=200, required=True,
+        error_messages={
+            'min_length': 'Title must be at least 4 characters long.',
+            'max_length': 'Title cannot be more than 200 characters long.',
+            'required': 'Title is required.',
+        },
+        widget=forms.TextInput(attrs={'placeholder': 'Enter the title'})
+    )
+    desc = forms.CharField(
+        min_length=4, max_length=200, required=True,
+        error_messages={
+            'min_length': 'Description must be at least 4 characters long.',
+            'max_length': 'Description cannot be more than 200 characters long.',
+            'required': 'Description is required.',
+        },
+        widget=forms.Textarea(attrs={'placeholder': 'Enter the description'})
+    )
+    cover = forms.ImageField(
+        required=True,
+        error_messages={'required': 'Cover image is required.'},
+        widget=forms.FileInput(attrs={'class': 'n'})
+    )
+    status = forms.CharField(
+        min_length=1, max_length=1, required=False,
+        widget=forms.HiddenInput(attrs={'value': '0'})
+    )
+
     class Meta:
+        """Metadata for the VideoPublishForm."""
         model = Video
-        fields = ['title', 'desc','status', 'cover', 'classification']
+        fields = ['title', 'desc', 'status', 'cover', 'classification']
 
 
 class VideoEditForm(forms.ModelForm):
-    title = forms.CharField(min_length=4, max_length=200, required=True,
-                              error_messages={
-                                  'min_length': 'min length is 4 characters',
-                                  'max_length': 'max length is 200 characters',
-                                  'required': 'Title is required'
-                              },
-                              widget=forms.TextInput(attrs={'placeholder': 'Title'}))
-    desc = forms.CharField(min_length=4, max_length=200, required=True,
-                              error_messages={
-                                  'min_length': 'min length is 4 characters',
-                                  'max_length': 'max length is 200 characters',
-                                  'required': 'description is required'
-                              },
-                              widget=forms.Textarea(attrs={'placeholder': 'Description'}))
-    cover = forms.ImageField(required=True,
-                             error_messages={
-                                 'required': 'cover cannot be empty'
-                             },
-                             widget=forms.FileInput(attrs={'class' : 'n'}))
-
-    status = forms.CharField(min_length=1,max_length=1,required=False,
-                             widget=forms.HiddenInput())
-
-    # classification = forms.ModelChoiceField(queryset=Classification.objects.all())
-    # classification = forms.CharField(min_length=1,max_length=1,required=False,
-    #                          widget=forms.HiddenInput())
+    """A form for editing an existing video."""
+    title = forms.CharField(
+        min_length=4, max_length=200, required=True,
+        error_messages={
+            'min_length': 'Title must be at least 4 characters long.',
+            'max_length': 'Title cannot be more than 200 characters long.',
+            'required': 'Title is required.',
+        },
+        widget=forms.TextInput(attrs={'placeholder': 'Enter the title'})
+    )
+    desc = forms.CharField(
+        min_length=4, max_length=200, required=True,
+        error_messages={
+            'min_length': 'Description must be at least 4 characters long.',
+            'max_length': 'Description cannot be more than 200 characters long.',
+            'required': 'Description is required.',
+        },
+        widget=forms.Textarea(attrs={'placeholder': 'Enter the description'})
+    )
+    cover = forms.ImageField(
+        required=True,
+        error_messages={'required': 'Cover image is required.'},
+        widget=forms.FileInput(attrs={'class': 'n'})
+    )
+    status = forms.CharField(
+        min_length=1, max_length=1, required=False,
+        widget=forms.HiddenInput()
+    )
 
     class Meta:
+        """Metadata for the VideoEditForm."""
         model = Video
-        fields = ['title', 'desc', 'status', 'cover','classification']
-
+        fields = ['title', 'desc', 'status', 'cover', 'classification']
 
 
 class UserAddForm(forms.ModelForm):
-    username = forms.CharField(min_length=4,max_length=30,
-                               error_messages={
-                                   'min_length': 'min length is 4 characters',
-                                   'max_length': 'max length is 30 characters',
-                                   'required': 'Username is required'
-                               },
-                               widget=forms.TextInput(attrs={'placeholder': 'please enter user name'}))
-    password = forms.CharField(min_length=8,max_length=30,
-                               error_messages={
-                                   'min_length': 'min length is 8 characters',
-                                   'max_length': 'max length is 30 characters',
-                                   'required': 'password is required'
-                               },
-                               widget=forms.PasswordInput(attrs={'placeholder': 'password'}))
+    """A form for adding a new user."""
+    username = forms.CharField(
+        min_length=4, max_length=30,
+        error_messages={
+            'min_length': 'Username must be at least 4 characters long.',
+            'max_length': 'Username cannot be more than 30 characters long.',
+            'required': 'Username is required.',
+        },
+        widget=forms.TextInput(attrs={'placeholder': 'Enter a username'})
+    )
+    password = forms.CharField(
+        min_length=8, max_length=30,
+        error_messages={
+            'min_length': 'Password must be at least 8 characters long.',
+            'max_length': 'Password cannot be more than 30 characters long.',
+            'required': 'Password is required.',
+        },
+        widget=forms.PasswordInput(attrs={'placeholder': 'Enter a password'})
+    )
+
     class Meta:
+        """Metadata for the UserAddForm."""
         model = User
-        fields = ['username', 'password','is_staff' ]
+        fields = ['username', 'password', 'is_staff']
 
 
 def username_validate(value):
+    """Validates that the username is not 'admin'."""
     if value == "admin":
-        raise ValidationError('Cannot edit super administrator')
+        raise ValidationError('Cannot edit the super administrator account.')
 
 
 class UserEditForm(forms.ModelForm):
-    username = forms.CharField(min_length=4, max_length=30, required=True,
-                               validators=[username_validate],
-                              error_messages={
-                                  'min_length': 'min length is 4 characters',
-                                  'max_length': 'max length is 30 characters',
-                                  'required': 'Username is required'
-                              },
-                              widget=forms.TextInput(attrs={'placeholder': 'username'}))
+    """A form for editing an existing user."""
+    username = forms.CharField(
+        min_length=4, max_length=30, required=True,
+        validators=[username_validate],
+        error_messages={
+            'min_length': 'Username must be at least 4 characters long.',
+            'max_length': 'Username cannot be more than 30 characters long.',
+            'required': 'Username is required.',
+        },
+        widget=forms.TextInput(attrs={'placeholder': 'Enter a username'})
+    )
 
     class Meta:
+        """Metadata for the UserEditForm."""
         model = User
-        fields = ['username','is_staff']
+        fields = ['username', 'is_staff']
 
 
 class ClassificationAddForm(forms.ModelForm):
-    title = forms.CharField(min_length=2, max_length=30, required=True,
-                            error_messages={
-                                'min_length': 'min length is 2 characters',
-                                'max_length': 'max length is 30 characters',
-                                'required': 'title is required'
-                            },
-                            widget=forms.TextInput(attrs={'placeholder': 'Title'}))
+    """A form for adding a new classification."""
+    title = forms.CharField(
+        min_length=2, max_length=30, required=True,
+        error_messages={
+            'min_length': 'Title must be at least 2 characters long.',
+            'max_length': 'Title cannot be more than 30 characters long.',
+            'required': 'Title is required.',
+        },
+        widget=forms.TextInput(attrs={'placeholder': 'Enter a title'})
+    )
+
     class Meta:
+        """Metadata for the ClassificationAddForm."""
         model = Classification
-        fields = ['title', 'status' ]
+        fields = ['title', 'status']
+
 
 class ClassificationEditForm(forms.ModelForm):
-    title = forms.CharField(min_length=2, max_length=30, required=True,
-                              error_messages={
-                                  'min_length': 'min length is 2 characters',
-                                  'max_length': 'max length is 30 characters',
-                                  'required': 'Title is required'
-                              },
-                              widget=forms.TextInput(attrs={'placeholder': 'Title'}))
+    """A form for editing an existing classification."""
+    title = forms.CharField(
+        min_length=2, max_length=30, required=True,
+        error_messages={
+            'min_length': 'Title must be at least 2 characters long.',
+            'max_length': 'Title cannot be more than 30 characters long.',
+            'required': 'Title is required.',
+        },
+        widget=forms.TextInput(attrs={'placeholder': 'Enter a title'})
+    )
 
     class Meta:
+        """Metadata for the ClassificationEditForm."""
         model = Classification
-        fields = ['title','status']
+        fields = ['title', 'status']
