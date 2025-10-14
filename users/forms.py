@@ -130,15 +130,6 @@ class ChangePwdForm(PasswordChangeForm):
     )
 
 
-class SubscribeForm(forms.ModelForm):
-    """A form for managing a user's subscription status."""
-
-    class Meta:
-        """Metadata for the SubscribeForm."""
-        model = User
-        fields = ['subscribe']
-
-
 class FeedbackForm(forms.ModelForm):
     """A form for submitting user feedback."""
     content = forms.CharField(

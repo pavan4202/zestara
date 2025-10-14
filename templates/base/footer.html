@@ -1,43 +1,45 @@
 {% load static %}
-
-<div class="ui inverted vertical footer segment" style="padding: 5em 0em;">
-    <div class="ui center aligned container">
-        <div class="ui stackable inverted divided grid">
-            <div class="three wide column">
-                <h4 class="ui inverted header">Community</h4>
-                <div class="ui inverted link list">
-                    <a href="#" class="item">Forum</a>
-                    <a href="#" class="item">Discord</a>
-                    <a href="#" class="item">Blog</a>
-                </div>
-            </div>
-            <div class="three wide column">
-                <h4 class="ui inverted header">Resources</h4>
-                <div class="ui inverted link list">
-                    <a href="#" class="item">Documentation</a>
-                    <a href="#" class="item">API</a>
-                    <a href="#" class="item">Support</a>
-                </div>
-            </div>
-            <div class="three wide column">
-                <h4 class="ui inverted header">Company</h4>
-                <div class="ui inverted link list">
-                    <a href="#" class="item">About Us</a>
-                    <a href="#" class="item">Careers</a>
-                    <a href="#" class="item">Press</a>
-                </div>
-            </div>
-            <div class="seven wide column">
-                <h4 class="ui inverted header">Zestara</h4>
-                <p>India's First Live Streaming Service focused on gaming.</p>
-            </div>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-logo">
+        <img src="{% static 'img/logo.png' %}" alt="Zestara Logo">
+        <span>Zestara</span>
+      </div>
+      <div class="footer-links">
+        <div class="link-column">
+          <h4>Community</h4>
+          <ul>
+            <li><a href="#">Forum</a></li>
+            <li><a href="#">Discord</a></li>
+            <li><a href="#">Blog</a></li>
+          </ul>
         </div>
-        <div class="ui inverted section divider"></div>
-        <img src="{% static 'img/logo.png' %}" class="ui centered mini image" style="width: 50px; height: 50px;">
-        <div class="ui horizontal inverted small divided link list" style="margin-top: 2em;">
-            <a class="item" href="#">© Zestara Technology Co., Ltd.</a>
-            <a class="item" href="#">Terms of Service</a>
-            <a class="item" href="#">Privacy Policy</a>
+        <div class="link-column">
+          <h4>Resources</h4>
+          <ul>
+            <li><a href="#">Documentation</a></li>
+            <li><a href="#">API</a></li>
+            <li><a href="#">Support</a></li>
+          </ul>
         </div>
+        <div class="link-column">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div>
+      </div>
     </div>
-</div>
+    <div class="footer-bottom">
+      <p>© {% now "Y" %} Zestara. All rights reserved.</p>
+      <div class="social-links">
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+        <a href="#"><i class="fab fa-discord"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>

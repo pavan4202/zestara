@@ -1,7 +1,36 @@
-{% load static %}
+<div class="ad-container">
+  <a href="{{ ad.url }}" target="_blank" rel="noopener noreferrer">
+    <img src="{{ ad.image.url }}" alt="{{ ad.title }}">
+    <div class="ad-info">
+      <h4>{{ ad.title }}</h4>
+      <p>{{ ad.desc }}</p>
+    </div>
+  </a>
+</div>
 
-<a target="_blank" href="https://promotion.aliyun.com/ntms/act/enterprise-discount.html?userCode=3bcjya8p">
-    <img src="{% static 'img/img_ad_banner.jpg' %}">
-</a>
-
-
+<style>
+.ad-container {
+  margin: var(--spacing-lg) 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+}
+.ad-container a {
+  display: block;
+  color: var(--primary-text-color);
+}
+.ad-container img {
+  width: 100%;
+  height: auto;
+}
+.ad-info {
+  padding: var(--spacing-md);
+}
+.ad-info h4 {
+  margin: 0 0 var(--spacing-sm);
+}
+.ad-info p {
+  margin: 0;
+  color: var(--secondary-text-color);
+}
+</style>

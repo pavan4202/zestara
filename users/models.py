@@ -24,7 +24,7 @@ class User(AbstractUser):
     email = models.EmailField(blank=True, null=True)
     avatar = models.FileField(upload_to='avatar/')
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES, blank=True, null=True)
-    subscribe = models.BooleanField(default=False)
+    subscriptions = models.ManyToManyField('self', symmetrical=False, related_name='subscribers', blank=True)
 
     class Meta:
         """Metadata for the User model."""

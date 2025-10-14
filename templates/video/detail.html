@@ -1,86 +1,111 @@
 {% extends 'base/base.html' %}
 {% load static %}
-{% load video_tag %}
-{% block css %}
-<link rel="stylesheet" href="{% static 'css/dropload.css' %}">
-{% endblock css %}
+{% load thumbnail %}
+
+{% block title %}{{ video.title }} - Zestara{% endblock %}
 
 {% block content %}
-<!-- <div class="ui unstackable two column grid"> -->
-<div class="container-fluid">
-    <div class="row">
-            <div class="col-lg-8">
-                <div class=" ten wide column">
-                    <video class="video" autoplay="autoplay" controls="controls" controlslist="nodownload"
-                           disablePictureInPicture width="1280" height="720">
-                        <source src="{{video.file.url}}" type="video/mp4">
-                    </video>
-                    <div class="video-info">
-                        <div class="video-title">{{ video.title }}</div>
-                        <div class="video-view-count">{{ video.view_count }} Views</div>
-                        <div class="video-view-operation">
-                            {{video.desc}}
-                        </div>
-                        <div class="extra content video-view-operation">
-                            <span class="left floated like">
-                                <i class="like {%  user_liked_class video user %} icon cursor" id="like"
-                                   video-id="{{ video.id }}"></i>
-                                <span id="like-count">{{ video.count_likers }}</span>
-                            </span>
-                            <span class="right floated star">
-                                <i class="bookmark {%  user_collected_class video user %}  icon cursor" id="star"
-                                   video-id="{{ video.id }}"></i>
-                                <span id="collect-count">{{ video.count_collecters }}</span>
-                            </span>
-                        </div>
-                        <div class="ui divider"></div>
-                    </div>
-                    <div class="ui comments">
-                        {% if user.is_authenticated %}
-                        <form class="ui reply form" id="comment-form" method="post"
-                              action="{% url 'comment:submit_comment' video.pk %}">
-                            {% csrf_token %}
-                            <div class="field">
-                                {{form.content}}
-                                <input type="hidden" value="{{ video.id }}" name="video_id">
-                            </div>
-                            <button class="ui primary button" type="submit">
-                                add comment
-                            </button>
-                            <div class="ui info message n">
-                                <div class="item" id="comment-result"></div>
-                            </div>
-                        </form>
-                        {% else %}
-                        <div class="ui ignored info attached message">
-                            <p>You can comment after logging in &nbsp;&nbsp;&nbsp;<a href="{% url 'users:login' %}?next={{ request.path }}">Log in now</a></p>
-                        </div>
-                        {% endif %}
-                        <h3 class="ui dividing header" id="comment-label">Comment</h3>
-                        <div class="comment-list"></div>
-                    </div>
-                </div>
-            </div>
-        
-        <!-- <div class="six wide column"> -->  
-        <div class="col-lg-4">
-            {% include "video/recommend.html" %}
-            {% include "video/ad.html" %}
-        </div>
+<div class="video-detail-layout">
+  <div class="video-player-container">
+    <video class="video-player" controls poster="{% thumbnail video.cover '1280x720' crop='center' as im %}{{ im.url }}{% endthumbnail %}">
+      <source src="{{ video.file.url }}" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <div class="video-main-info">
+      <h1 class="video-title">{{ video.title }}</h1>
+      <div class="video-meta">
+        <span>{{ video.view_count }} views</span>
+        <span>•</span>
+        <span>{{ video.created_at|date:"M d, Y" }}</span>
+      </div>
     </div>
-        
+    <div class="video-user-info">
+      <img src="{{ video.user.avatar.url }}" alt="{{ video.user.username }}'s avatar" class="user-avatar">
+      <div class="user-details">
+        <a href="{% url 'users:profile' video.user.id %}" class="user-name">{{ video.user.username }}</a>
+        <p class="user-subscribers">1.2M subscribers</p> {# Placeholder #}
+      </div>
+      <button class="btn btn-primary">Subscribe</button>
+    </div>
+    <div class="video-description">
+      <p>{{ video.desc }}</p>
+    </div>
+    <div class="comments-section">
+      <h2>Comments</h2>
+      {% include 'comment/comment.html' %}
+    </div>
+  </div>
+  <div class="sidebar">
+    <h3 class="sidebar-title">Up next</h3>
+    {% include 'video/recommend.html' %}
+  </div>
 </div>
-{% endblock content %}
+{% endblock %}
 
-{% block javascript %}
-
-<script>
-var comments_url = "{% url 'comment:get_comments' %}"
-var video_id = {{ video.id }}
-</script>
-
-<script src="{% static 'js/dropload.js' %}"></script>
-<script src="{% static 'js/load_comments.js' %}"></script>
-<script src="{% static 'js/detail.js' %}"></script>
-{% endblock javascript %}
- 
+{% block css %}
+<style>
+  .video-detail-layout {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-lg) 0;
+  }
+  .video-player-container {
+    background-color: var(--primary-bg-color);
+  }
+  .video-player {
+    width: 100%;
+    border-radius: var(--border-radius);
+    background-color: #000;
+  }
+  .video-main-info {
+    padding: var(--spacing-md) 0;
+  }
+  .video-title {
+    font-size: var(--h2-font-size);
+    margin: 0;
+  }
+  .video-meta {
+    color: var(--secondary-text-color);
+    font-size: 0.875rem;
+  }
+  .video-user-info {
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-md) 0;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+  }
+  .user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    margin-right: var(--spacing-md);
+  }
+  .user-details {
+    flex-grow: 1;
+  }
+  .user-name {
+    font-weight: 500;
+    color: var(--primary-text-color);
+  }
+  .user-subscribers {
+    color: var(--secondary-text-color);
+    font-size: 0.875rem;
+    margin: 0;
+  }
+  .video-description {
+    padding: var(--spacing-md) 0;
+  }
+  .comments-section {
+    padding: var(--spacing-lg) 0;
+  }
+  .sidebar {
+    background-color: var(--primary-bg-color);
+  }
+  .sidebar-title {
+    font-size: 1.25rem;
+    margin-bottom: var(--spacing-md);
+  }
+</style>
+{% endblock %}

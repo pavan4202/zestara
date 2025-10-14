@@ -1,51 +1,39 @@
 {% load static %}
-{% load thumbnail %}
-
-<div class="ui inverted segment">
-  <div class="ui container">
-    <div class="ui inverted secondary pointing menu">
-      <a class="item" href="/">
-        <img class="logo" src="{% static 'img/logo.png' %}" alt="Zestara Logo" style="width: 40px; height: 40px; margin-right: 10px;">
-        <h2 class="ui header" style="color: var(--text-color);">Zestara</h2>
+<header class="site-header">
+  <div class="container">
+    <nav class="main-nav">
+      <a href="/" class="logo">
+        <img src="{% static 'img/logo.png' %}" alt="Zestara Logo">
+        <span>Zestara</span>
       </a>
-      <div class="right menu">
-        <div class="item">
-          <form class="ui icon input" action="/video/search/" method="post">
-            {% csrf_token %}
-            <input type="text" placeholder="Search..." name="search" value="{{ q }}" style="border-radius: 20px;">
-            <button type="submit" class="ui circular icon button">
-              <i class="search icon"></i>
-            </button>
-          </form>
-        </div>
-        <a href="/myadmin/" class="item">
-          <button class="ui primary button" style="border-radius: 20px;">Stream</button>
-        </a>
+      <div class="search-bar">
+        <form action="/video/search/" method="post">
+          {% csrf_token %}
+          <input type="text" name="search" placeholder="Search for videos...">
+          <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+      </div>
+      <div class="user-actions">
         {% if user.is_authenticated %}
-        <div class="ui dropdown item">
-          {% thumbnail user.avatar "50x50" crop="center" as im %}
-          <img class="ui avatar image" src="{{ im.url }}" alt="{{ user.username }}'s avatar">
-          {% empty %}
-          <img class="ui avatar image" src="{% static 'img/img_default_avatar.png' %}" alt="Default avatar">
-          {% endthumbnail %}
-          <span style="color: var(--text-color);">{{ user.username }}</span> <i class="dropdown icon"></i>
-          <div class="menu">
-            <a class="item" href="{% url 'users:profile' user.pk %}"><i class="user icon"></i> Profile</a>
-            <a class="item" href="{% url 'users:collect_videos' user.pk %}"><i class="bookmark icon"></i> My Playlist</a>
-            <a class="item" href="{% url 'users:like_videos' user.pk %}"><i class="heart icon"></i> Liked Videos</a>
-            <div class="divider"></div>
-            <a class="item" href="{% url 'users:logout' %}"><i class="sign-out icon"></i> Log out</a>
+          <a href="/myadmin/" class="btn btn-primary">Stream</a>
+          <div class="dropdown">
+            <button class="dropdown-toggle btn">
+              <img src="{{ user.avatar.url }}" alt="User Avatar" class="avatar">
+              <span>{{ user.username }}</span>
+            </button>
+            <div class="dropdown-menu">
+              <a href="{% url 'users:profile' user.pk %}" class="dropdown-item">Profile</a>
+              <a href="{% url 'users:collect_videos' user.pk %}" class="dropdown-item">My Playlist</a>
+              <a href="{% url 'users:like_videos' user.pk %}" class="dropdown-item">Liked Videos</a>
+              <div class="dropdown-divider"></div>
+              <a href="{% url 'users:logout' %}" class="dropdown-item">Log out</a>
+            </div>
           </div>
-        </div>
         {% else %}
-        <a class="item" href="{% url 'users:login' %}?next={{ request.path }}">
-          <button class="ui button" style="border-radius: 20px;">Log In</button>
-        </a>
-        <a class="item" href="{% url 'users:signup' %}?next={{ request.path }}">
-          <button class="ui primary button" style="border-radius: 20px;">Sign Up</button>
-        </a>
+          <a href="{% url 'users:login' %}?next={{ request.path }}" class="btn btn-secondary">Log In</a>
+          <a href="{% url 'users:signup' %}?next={{ request.path }}" class="btn btn-primary">Sign Up</a>
         {% endif %}
       </div>
-    </div>
+    </nav>
   </div>
-</div>
+</header>

@@ -1,39 +1,39 @@
 {% extends 'myadmin/base.html' %}
-{% load static %}
-{% load thumbnail %}
+
+{% block title %}Settings{% endblock %}
+{% block page_title %}Settings{% endblock %}
 
 {% block content %}
-
-<div class="ui grid">
-    <div class="row">
-        <h3>Site settings</h3>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="id_site_name">Site Name</label>
+      {{ form.site_name }}
     </div>
-    <div class="ui divider"></div>
-    <div class="row">
-        <div class="v-form-wrap">
-
-            <form class="ui form" novalidate method="post" action="{% url 'myadmin:setting' 1 %}"
-                  enctype="multipart/form-data" role="form">
-                {% csrf_token %}
-                <div class="field">
-                    <div class="ui checkbox">
-                      {{form.switch_mail}}
-                      <label>Turn on mail service</label>
-                    </div>
-                </div>
-
-                <button class="ui primary button" type="submit">save</button>
-
-                {% include "base/form_errors.html" %}
-                {% include "base/form_messages.html" %}
-
-            </form>
-
-
-        </div>
+    <div class="form-group">
+      <label for="id_site_description">Site Description</label>
+      {{ form.site_description }}
     </div>
-</div>
+    <button type="submit" class="btn btn-primary">Save Settings</button>
+  </form>
+{% endblock %}
 
-
-{% endblock content %}
-
+{% block css %}
+<style>
+.form-group {
+  margin-bottom: var(--spacing-md);
+}
+.form-group label {
+  display: block;
+  margin-bottom: var(--spacing-sm);
+  font-weight: 500;
+}
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: var(--spacing-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+}
+</style>
+{% endblock %}

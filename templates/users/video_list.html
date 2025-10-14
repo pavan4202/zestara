@@ -1,0 +1,85 @@
+{% load thumbnail %}
+
+<div class="video-list">
+  {% for video in videos %}
+  <div class="video-list-item">
+    <a href="{% url 'video:detail' video.id %}" class="video-link">
+      <div class="video-thumbnail">
+        {% thumbnail video.cover "200x112" crop="center" as im %}
+          <img src="{{ im.url }}" alt="{{ video.title }}">
+        {% endthumbnail %}
+      </div>
+      <div class="video-info">
+        <h3 class="video-title">{{ video.title }}</h3>
+        <p class="video-meta">{{ video.view_count }} views • {{ video.created_at|date:"M d, Y" }}</p>
+        <div class="video-user">
+          <img src="{{ video.user.avatar.url }}" alt="{{ video.user.username }}'s avatar" class="user-avatar">
+          <span>{{ video.user.username }}</span>
+        </div>
+        <p class="video-description">{{ video.desc|truncatewords:20 }}</p>
+      </div>
+    </a>
+  </div>
+  {% empty %}
+  <p class="no-videos">You haven't {{ list_type }} any videos yet.</p>
+  {% endfor %}
+</div>
+
+<style>
+.video-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg) 0;
+}
+.video-list-item .video-link {
+  display: flex;
+  gap: var(--spacing-md);
+  color: var(--primary-text-color);
+  text-decoration: none;
+}
+.video-list-item .video-link:hover {
+  text-decoration: none;
+}
+.video-thumbnail {
+  flex-shrink: 0;
+  width: 240px;
+}
+.video-thumbnail img {
+  width: 100%;
+  border-radius: var(--border-radius);
+}
+.video-info {
+  flex-grow: 1;
+}
+.video-title {
+  font-size: 1.25rem;
+  margin: 0 0 var(--spacing-sm);
+}
+.video-meta {
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+  margin-bottom: var(--spacing-sm);
+}
+.video-user {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--spacing-sm);
+}
+.user-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  margin-right: var(--spacing-sm);
+}
+.video-description {
+  font-size: 0.875rem;
+  color: var(--secondary-text-color);
+}
+.no-videos {
+  font-size: 1.25rem;
+  color: var(--secondary-text-color);
+  text-align: center;
+  padding: var(--spacing-xl) 0;
+}
+</style>

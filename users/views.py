@@ -4,13 +4,14 @@ from django.contrib.auth import authenticate, login as auth_login, logout as aut
 from django.contrib.auth import get_user_model
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import *
 from django.views import generic
 #from ratelimit.decorators import ratelimit
 
 from .models import Feedback
 
-from .forms import ProfileForm, SignUpForm, UserLoginForm, ChangePwdForm, SubscribeForm, FeedbackForm
+from .forms import ProfileForm, SignUpForm, UserLoginForm, ChangePwdForm, FeedbackForm
 # Create your views here.
 
 User = get_user_model()
@@ -85,6 +86,30 @@ def logout(request):
     return redirect('home')
 
 
+@login_required
+def toggle_subscription(request, pk):
+    """Toggles the subscription status for the current user to the user with the given pk.
+
+    Args:
+        request: The HttpRequest object.
+        pk (int): The primary key of the user to subscribe/unsubscribe to.
+
+    Returns:
+        A redirect to the profile page of the user being subscribed/unsubscribed to.
+    """
+    creator = get_object_or_404(User, pk=pk)
+    user = request.user
+
+    if creator in user.subscriptions.all():
+        user.subscriptions.remove(creator)
+        messages.success(request, f"You have unsubscribed from {creator.username}.")
+    else:
+        user.subscriptions.add(creator)
+        messages.success(request, f"You have subscribed to {creator.username}.")
+
+    return redirect('users:profile', pk=pk)
+
+
 def change_password(request):
     """Handles password changes for the currently logged-in user.
 
@@ -122,16 +147,6 @@ class ProfileView(LoginRequiredMixin, AuthorRequiredMixin, generic.UpdateView):
         return reverse('users:profile', kwargs={'pk': self.request.user.pk})
 
 
-class SubscribeView(LoginRequiredMixin, AuthorRequiredMixin, generic.UpdateView):
-    """A view for managing a user's subscription status."""
-    model = User
-    form_class = SubscribeForm
-    template_name = 'users/subscribe.html'
-
-    def get_success_url(self):
-        """Redirects to the subscribe page on successful update."""
-        messages.success(self.request, "Subscription settings saved.")
-        return reverse('users:subscribe', kwargs={'pk': self.request.user.pk})
 
 
 class CollectListView(generic.ListView):
@@ -199,3 +214,25 @@ class LikeListView(generic.ListView):
         """Returns the list of liked videos for the user."""
         user = get_object_or_404(User, pk=self.kwargs.get('pk'))
         return user.liked_videos.all()
+
+
+class SubscriptionListView(generic.ListView):
+    """A view for displaying a list of users that the current user is subscribed to."""
+    model = User
+    template_name = 'users/subscription_list.html'
+    context_object_name = 'user_list'
+    paginate_by = 10
+
+    def get_context_data(self, *, object_list=None, **kwargs):
+        """Adds pagination to the context."""
+        context = super().get_context_data(**kwargs)
+        paginator = context.get('paginator')
+        page = context.get('page_obj')
+        page_list = get_page_list(paginator, page)
+        context['page_list'] = page_list
+        return context
+
+    def get_queryset(self):
+        """Returns the list of subscriptions for the user."""
+        user = get_object_or_404(User, pk=self.kwargs.get('pk'))
+        return user.subscriptions.all()

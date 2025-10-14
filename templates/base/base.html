@@ -2,43 +2,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>Zestara</title>
+  <title>{% block title %}Zestara{% endblock %}</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <meta name="description" content="India's First Live Streaming Service focused on gaming">
   <link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/x-icon">
-  <link rel="stylesheet" type="text/css" href="https://cdn.staticfile.org/semantic-ui/2.4.1/semantic.min.css">
   <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
-  <link rel="stylesheet" type="text/css" href="{% static 'css/semantic.custom.css' %}">
   {% block css %}{% endblock css %}
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-  <script src="https://cdn.staticfile.org/semantic-ui/2.4.1/semantic.min.js"></script>
 </head>
 <body>
 
   {% include "base/header.html" %}
 
-  <div class="ui container" id="v-content">
-    <div class="ui grid">
-      <div class="sixteen wide column">
-        {% block content %}
-        {% endblock %}
-      </div>
-    </div>
-  </div>
+  <main class="container">
+    {% block content %}
+    {% endblock %}
+  </main>
 
   {% include "base/footer.html" %}
 
-  <script>
-    var search_url = "{% url 'video:search' %}";
-  </script>
-  <script src="{% static 'js/header.js' %}"></script>
-
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
   {% block javascript %}
   {% endblock javascript %}
-
-  {% block modal %}
-  {% endblock modal %}
 
 </body>
 </html>

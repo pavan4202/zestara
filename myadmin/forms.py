@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 
 from users.models import User
 from video.models import Video, Classification
+from .models import Setting
 
 
 class UserLoginForm(AuthenticationForm):
@@ -192,3 +193,30 @@ class ClassificationEditForm(forms.ModelForm):
         """Metadata for the ClassificationEditForm."""
         model = Classification
         fields = ['title', 'status']
+
+
+class SettingForm(forms.ModelForm):
+    """A form for updating site settings."""
+    site_name = forms.CharField(
+        min_length=2, max_length=50, required=True,
+        error_messages={
+            'min_length': 'Site name must be at least 2 characters long.',
+            'max_length': 'Site name cannot be more than 50 characters long.',
+            'required': 'Site name is required.',
+        },
+        widget=forms.TextInput(attrs={'placeholder': 'Enter the site name'})
+    )
+    site_description = forms.CharField(
+        min_length=4, max_length=200, required=True,
+        error_messages={
+            'min_length': 'Site description must be at least 4 characters long.',
+            'max_length': 'Site description cannot be more than 200 characters long.',
+            'required': 'Site description is required.',
+        },
+        widget=forms.Textarea(attrs={'placeholder': 'Enter the site description'})
+    )
+
+    class Meta:
+        """Metadata for the SettingForm."""
+        model = Setting
+        fields = ['site_name', 'site_description']
