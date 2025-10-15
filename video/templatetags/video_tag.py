@@ -1,5 +1,6 @@
 from datetime import date, datetime
-from django.utils.timezone import is_aware, utc
+from django.utils.timezone import is_aware
+from datetime import timezone
 
 from django import template
 register = template.Library()
@@ -19,7 +20,7 @@ def time_since(value, default="just now"):
     """
     if not isinstance(value, date):
         return value
-    now = datetime.now(utc if is_aware(value) else None)
+    now = datetime.now(timezone.utc if is_aware(value) else None)
     diff = now - value
     periods = (
         (diff.days / 365, "year"),
