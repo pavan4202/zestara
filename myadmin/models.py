@@ -1,17 +1,9 @@
-from chunked_upload.models import ChunkedUpload
+from chunked_upload.models import BaseChunkedUpload
 from django.db import models
+from django.conf import settings
 
-
-class MyChunkedUpload(ChunkedUpload):
+class MyChunkedUpload(BaseChunkedUpload):
     """
     A custom chunked upload model.
-
-    This model inherits from the base `ChunkedUpload` model and is used to
-    customize the behavior of chunked uploads.
     """
-    pass
-
-
-# Override the default ChunkedUpload to make the `user` field nullable. This
-# is necessary to allow anonymous users to upload files.
-MyChunkedUpload._meta.get_field('user').null = True
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True)

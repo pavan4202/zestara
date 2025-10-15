@@ -39,7 +39,7 @@ def get_page_list(paginator, page):
 def ajax_required(f):
     """A decorator to ensure that a view is only accessible via AJAX requests."""
     def wrap(request, *args, **kwargs):
-        if not request.is_ajax():
+        if not request.headers.get('x-requested-with') == 'XMLHttpRequest':
             return HttpResponseBadRequest("AJAX request required.")
         return f(request, *args, **kwargs)
 
