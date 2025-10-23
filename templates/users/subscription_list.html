@@ -1,0 +1,89 @@
+{% extends 'base/base.html' %}
+{% load thumbnail %}
+
+{% block title %}My Subscriptions - Zestara{% endblock %}
+
+{% block content %}
+<div class="subscription-list-page">
+  <h1 class="page-title">My Subscriptions</h1>
+  <div class="subscription-list">
+    {% for subscription in subscriptions %}
+    <div class="subscription-item">
+      <a href="{% url 'users:profile' subscription.to_user.id %}" class="subscription-link">
+        <div class="user-avatar">
+          {% thumbnail subscription.to_user.avatar "80x80" crop="center" as im %}
+            <img src="{{ im.url }}" alt="{{ subscription.to_user.username }}'s avatar">
+          {% endthumbnail %}
+        </div>
+        <div class="user-info">
+          <h3 class="user-name">{{ subscription.to_user.username }}</h3>
+          <p class="user-subscribers">{{ subscription.to_user.subscribers.count }} subscribers</p>
+        </div>
+      </a>
+    </div>
+    {% empty %}
+    <p class="no-subscriptions">You haven't subscribed to any channels yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block css %}
+<style>
+.subscription-list-page {
+  padding: var(--spacing-lg) 0;
+}
+.page-title {
+  font-size: var(--h2-font-size);
+  margin-bottom: var(--spacing-lg);
+}
+.subscription-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--spacing-lg);
+}
+.subscription-item {
+  background-color: var(--primary-bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-md);
+  transition: box-shadow 0.3s;
+}
+.subscription-item:hover {
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+.subscription-link {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  color: var(--primary-text-color);
+  text-decoration: none;
+}
+.subscription-link:hover {
+  text-decoration: none;
+}
+.user-avatar img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+}
+.user-info {
+  flex-grow: 1;
+}
+.user-name {
+  font-size: 1.125rem;
+  font-weight: 500;
+  margin: 0;
+}
+.user-subscribers {
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+}
+.no-subscriptions {
+  font-size: 1.25rem;
+  color: var(--secondary-text-color);
+  text-align: center;
+  padding: var(--spacing-xl) 0;
+}
+</style>
+{% endblock %}

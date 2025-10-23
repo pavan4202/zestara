@@ -1,0 +1,33 @@
+{% load thumbnail %}
+
+<div class="comments-section">
+  <div class="comment-form-container">
+    <img src="{{ user.avatar.url }}" alt="Your avatar" class="user-avatar-small">
+    <form class="comment-form" method="post" action="{% url 'comment:submit_comment' video.id %}">
+      {% csrf_token %}
+      <input type="text" name="content" placeholder="Add a comment...">
+      <button type="submit" class="btn btn-primary btn-comment">Comment</button>
+    </form>
+  </div>
+  <div class="comment-list">
+    {% for comment in video.comment_set.all %}
+    <div class="comment-item">
+      <div class="comment-avatar">
+        <img src="{{ comment.user.avatar.url }}" alt="{{ comment.user.username }}'s avatar">
+      </div>
+      <div class="comment-content">
+        <div class="comment-header">
+          <span class="comment-user">{{ comment.user.username }}</span>
+          <span class="comment-date">{{ comment.created_at|timesince }} ago</span>
+        </div>
+        <p class="comment-text">{{ comment.content }}</p>
+        <div class="comment-actions">
+          <button class="btn-icon"><i class="fas fa-thumbs-up"></i></button>
+          <button class="btn-icon"><i class="fas fa-thumbs-down"></i></button>
+          <button class="btn-reply">Reply</button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>

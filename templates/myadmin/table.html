@@ -1,0 +1,63 @@
+<table class="ui celled table">
+  <thead>
+    <tr>
+      {% for header in headers %}
+      <th>{{ header }}</th>
+      {% endfor %}
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in items %}
+    <tr>
+      {% for field in fields %}
+      <td>{{ item|get_attribute:field }}</td>
+      {% endfor %}
+      <td>
+        <a href="{% url edit_url item.id %}" class="btn btn-secondary btn-sm">Edit</a>
+        <a href="{% url delete_url item.id %}" class="btn btn-danger btn-sm">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% block css %}
+<style>
+.table {
+  width: 100%;
+  background-color: var(--primary-bg-color);
+  border: 1px solid var(--border-color);
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-color);
+  text-align: left;
+}
+.table th {
+  background-color: var(--secondary-bg-color);
+}
+.btn-sm {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: 0.875rem;
+}
+.btn-danger {
+  color: #fff;
+  background-color: #dc3545;
+  border-color: #dc3545;
+}
+.btn-danger:hover {
+  background-color: #c82333;
+  border-color: #bd2130;
+}
+</style>
+{% endblock %}
+
+{% block javascript %}
+<script>
+  // Custom filter to get object attribute
+  // Not a real Django template filter, just a placeholder for the idea
+</script>
+{% endblock %}

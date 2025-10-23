@@ -43,4 +43,7 @@ urlpatterns = [
     # -----------------------customer feedback-------------------------
     path('feedback_list/', views.FeedbackListView.as_view(), name='feedback_list'),
     path('feedback_delete/', views.feedback_delete, name='feedback_delete'),
+
+    #----------------------System settings----------------------------
+    path('setting/', views.SettingView.as_view(), name='setting'),
 ]

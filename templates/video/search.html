@@ -1,38 +1,100 @@
 {% extends 'base/base.html' %}
 {% load static %}
 {% load thumbnail %}
-{% load video_tag %}
+
+{% block title %}Search results for "{{ q }}" - Zestara{% endblock %}
 
 {% block content %}
-
-<h3 class="ui header">Search results</h3>
-<div class="ui unstackable items">
-
-    {% for item in video_list %}
-    <div class="item">
-        <div class="ui tiny image">
-            {% thumbnail item.cover "300x200" crop="center" as im %}
-            <img class="ui image" src="{{ im.url }}">
-            {% empty %}
-            {% endthumbnail %}
+<div class="search-results-page">
+  <h1 class="search-title">Search results for "{{ q }}"</h1>
+  <div class="search-results-list">
+    {% for video in videos %}
+    <div class="search-result-item">
+      <a href="{% url 'video:detail' video.id %}" class="video-link">
+        <div class="video-thumbnail">
+          {% thumbnail video.cover "400x225" crop="center" as im %}
+            <img src="{{ im.url }}" alt="{{ video.title }}">
+          {% endthumbnail %}
         </div>
-        <div class="middle aligned content">
-          <a class="header" href="{% url 'video:detail' item.pk %}">{{ item.title }}</a>
+        <div class="video-info">
+          <h3 class="video-title">{{ video.title }}</h3>
+          <p class="video-meta">{{ video.view_count }} views • {{ video.created_at|date:"M d, Y" }}</p>
+          <div class="video-user">
+            <img src="{{ video.user.avatar.url }}" alt="{{ video.user.username }}'s avatar" class="user-avatar">
+            <span>{{ video.user.username }}</span>
+          </div>
+          <p class="video-description">{{ video.desc|truncatewords:20 }}</p>
         </div>
+      </a>
     </div>
     {% empty %}
-    <h3>No data yet</h3>
+    <p class="no-results">No videos found for your search.</p>
     {% endfor %}
-
+  </div>
 </div>
+{% endblock %}
 
-{% include "base/page_nav.html" %}
-
-
-{% endblock content %}
-
-{% block javascript %}
-<script type="text/javascript">
-$('.ui .dropdown').dropdown();
-</script>
-{% endblock javascript %}
+{% block css %}
+<style>
+  .search-results-page {
+    padding: var(--spacing-lg) 0;
+  }
+  .search-title {
+    font-size: var(--h2-font-size);
+    margin-bottom: var(--spacing-lg);
+  }
+  .search-result-item {
+    margin-bottom: var(--spacing-lg);
+  }
+  .search-result-item .video-link {
+    display: flex;
+    gap: var(--spacing-md);
+    color: var(--primary-text-color);
+    text-decoration: none;
+  }
+  .search-result-item .video-link:hover {
+    text-decoration: none;
+  }
+  .video-thumbnail {
+    flex-shrink: 0;
+    width: 240px;
+  }
+  .video-thumbnail img {
+    width: 100%;
+    border-radius: var(--border-radius);
+  }
+  .video-info {
+    flex-grow: 1;
+  }
+  .video-title {
+    font-size: 1.25rem;
+    margin: 0 0 var(--spacing-sm);
+  }
+  .video-meta {
+    color: var(--secondary-text-color);
+    font-size: 0.875rem;
+    margin-bottom: var(--spacing-sm);
+  }
+  .video-user {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+  }
+  .user-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    margin-right: var(--spacing-sm);
+  }
+  .video-description {
+    font-size: 0.875rem;
+    color: var(--secondary-text-color);
+  }
+  .no-results {
+    font-size: 1.25rem;
+    color: var(--secondary-text-color);
+    text-align: center;
+    padding: var(--spacing-xl) 0;
+  }
+</style>
+{% endblock %}

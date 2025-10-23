@@ -91,6 +91,7 @@ class Video(models.Model):
     view_count = models.IntegerField(default=0, blank=True)
     liked = models.ManyToManyField(settings.AUTH_USER_MODEL,
                                    blank=True, related_name="liked_videos")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True)
     collected = models.ManyToManyField(settings.AUTH_USER_MODEL,
                                        blank=True, related_name="collected_videos")
     create_time = models.DateTimeField(auto_now_add=True, blank=True, max_length=20)

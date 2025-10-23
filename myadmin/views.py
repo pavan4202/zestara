@@ -19,7 +19,7 @@ from users.models import User, Feedback
 from video.models import Video, Classification
 from .forms import (
     UserLoginForm, VideoPublishForm, VideoEditForm, UserAddForm, UserEditForm,
-    ClassificationAddForm, ClassificationEditForm
+    ClassificationAddForm, ClassificationEditForm, SettingForm
 )
 from .models import MyChunkedUpload
 
@@ -440,3 +440,21 @@ def feedback_delete(request):
     instance = get_object_or_404(Feedback, id=feedback_id)
     instance.delete()
     return JsonResponse({"code": 0, "msg": "success"})
+
+
+class SettingView(SuperUserRequiredMixin, generic.View):
+    """A view for managing site settings."""
+
+    def get(self, request):
+        """Handles GET requests and displays the settings form."""
+        form = SettingForm()
+        return render(self.request, 'myadmin/setting.html', {'form': form})
+
+    def post(self, request):
+        """Handles POST requests and saves the settings."""
+        form = SettingForm(data=request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(self.request, "Settings saved successfully")
+            return redirect('myadmin:setting')
+        return render(self.request, 'myadmin/setting.html', {'form': form})

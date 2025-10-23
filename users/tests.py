@@ -16,7 +16,6 @@ class UserModelTest(TestCase):
             nickname='test',
             email='test@example.com',
             gender='M',
-            subscribe=True
         )
 
     def test_user_creation(self):
@@ -27,11 +26,40 @@ class UserModelTest(TestCase):
         self.assertEqual(self.user.nickname, 'test')
         self.assertEqual(self.user.email, 'test@example.com')
         self.assertEqual(self.user.gender, 'M')
-        self.assertTrue(self.user.subscribe)
 
     def test_user_str(self):
         """Test the string representation of the User model."""
         self.assertEqual(str(self.user), 'testuser')
+
+
+class SubscriptionModelTest(TestCase):
+    """Test suite for the subscription functionality."""
+
+    def setUp(self):
+        """Set up two users for testing."""
+        self.user1 = User.objects.create_user(
+            username='user1',
+            password='password123',
+        )
+        self.user2 = User.objects.create_user(
+            username='user2',
+            password='password123',
+        )
+
+    def test_subscription(self):
+        """Test that a user can subscribe to another user."""
+        self.user1.subscriptions.add(self.user2)
+        self.assertEqual(self.user1.subscriptions.count(), 1)
+        self.assertEqual(self.user2.subscribers.count(), 1)
+        self.assertIn(self.user2, self.user1.subscriptions.all())
+        self.assertIn(self.user1, self.user2.subscribers.all())
+
+    def test_unsubscription(self):
+        """Test that a user can unsubscribe from another user."""
+        self.user1.subscriptions.add(self.user2)
+        self.user1.subscriptions.remove(self.user2)
+        self.assertEqual(self.user1.subscriptions.count(), 0)
+        self.assertEqual(self.user2.subscribers.count(), 0)
 
 
 class FeedbackModelTest(TestCase):

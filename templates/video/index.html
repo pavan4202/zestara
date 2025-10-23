@@ -1,79 +1,80 @@
 {% extends 'base/base.html' %}
 {% load static %}
 {% load thumbnail %}
-{% load video_tag %}
+
+{% block title %}Zestara - India's First Live Streaming Service{% endblock %}
 
 {% block content %}
-
-<div class="classification">
-    <a class="ui {% if c %}{% else %}red{% endif %} label" href="{% url 'home' %}">All</a>
-    {% for item in classification_list %}
-    <a class="ui {% if c == item.id|stringformat:'s' %}red{% endif %} label" href="?c={{ item.id }}">{{ item.title }}</a>
-    {% endfor %}
+<div class="video-grid">
+  {% for video in videos %}
+  <div class="video-card">
+    <a href="{% url 'video:detail' video.id %}">
+      <div class="video-thumbnail">
+        {% thumbnail video.cover "800x450" crop="center" as im %}
+          <img src="{{ im.url }}" alt="{{ video.title }}">
+        {% endthumbnail %}
+        <span class="video-duration">{{ video.duration|floatformat:"0" }}s</span>
+      </div>
+      <div class="video-info">
+        <h3 class="video-title">{{ video.title }}</h3>
+        <p class="video-user">{{ video.user.username }}</p>
+        <p class="video-views">{{ video.view_count }} views</p>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
 </div>
+{% endblock %}
 
-<!--
-<div class="ui container">
-<div class="ui flex">
-    {% for item in video_list %}
-    <div class="four-wide-column">
-        <div class="ui flex col-3">
-            <a class="image" href="{% url 'video:detail' item.pk %}">
-                {% thumbnail item.cover "300x200" crop="center" as im %}
-                <img class="ui image" src="{{ im.url }}">
-                {% empty %}
-                {% endthumbnail %}
-                
-            
-                <div class="content">
-                    <a class="video-title" href="{% url 'video:detail' item.pk %}">{{ item.title }} </a>
-                    <div class="meta">
-                        <div class="view_count">
-                        {{ item.view_count}} Views
-                        </div>
-                        <span class="date"> {{ item.create_time|time_since }}</span>
-                    </div>
-                    
-                </div>
-            </a>
-        </div>
-    </div>
-    {% empty %}
-    <h3>No data</h3>
-    {% endfor %}
-</div>
-</div>
--->
-
-<div class="container-fluid" style="margin-left: 0px; margin-right: 0px;">
-    <div class="row">
-        {% for item in video_list %}
-            
-        <div class="col-md-3 col-sm-4 col-lg-3">
-            <a class="image" href="{% url 'video:detail' item.pk %}">
-                {% thumbnail item.cover "1280x720" crop="center" as im %}
-                <img class="ui image" src="{{ im.url }}">
-                    {% empty %}
-                    {% endthumbnail %}
-             
-            
-            <div class="video-title">{{ item.title|truncatechars:40 }}</div>
-            
-            <div class="meta" style="color: white;">
-                <div class="view_count">
-                    {{ item.view_count}} Views
-                </div>
-                <span class="date"> {{ item.create_time|time_since }}</span>
-            </div>
-            </a>
-        </div>
-        <br> <!-- br to give some gap after a thumbnail(video details) -->
-        {% empty %}
-    <h3>No data</h3>
-        {% endfor %}
-    </div>
-    
-    
-</div>
-
-{% endblock content %}
+{% block css %}
+<style>
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+    padding: var(--spacing-lg) 0;
+  }
+  .video-card {
+    background-color: var(--primary-bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    transition: box-shadow 0.3s;
+  }
+  .video-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+  .video-thumbnail {
+    position: relative;
+  }
+  .video-thumbnail img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .video-duration {
+    position: absolute;
+    bottom: var(--spacing-sm);
+    right: var(--spacing-sm);
+    background-color: rgba(0,0,0,0.7);
+    color: #fff;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius);
+    font-size: 0.875rem;
+  }
+  .video-info {
+    padding: var(--spacing-md);
+  }
+  .video-title {
+    font-size: 1.125rem;
+    font-weight: 500;
+    margin: 0 0 var(--spacing-sm);
+    color: var(--primary-text-color);
+  }
+  .video-user, .video-views {
+    font-size: 0.875rem;
+    color: var(--secondary-text-color);
+    margin: 0;
+  }
+</style>
+{% endblock %}

@@ -1,86 +1,58 @@
 {% extends 'base/base.html' %}
 {% load static %}
-{% load video_tag %}
-{% block css %}
-<link rel="stylesheet" href="{% static 'css/dropload.css' %}">
-{% endblock css %}
+{% load thumbnail %}
+
+{% block title %}{{ video.title }} - Zestara{% endblock %}
 
 {% block content %}
-<!-- <div class="ui unstackable two column grid"> -->
-<div class="container-fluid">
-    <div class="row">
-            <div class="col-lg-8">
-                <div class=" ten wide column">
-                    <video class="video" autoplay="autoplay" controls="controls" controlslist="nodownload"
-                           disablePictureInPicture width="1280" height="720">
-                        <source src="{{video.file.url}}" type="video/mp4">
-                    </video>
-                    <div class="video-info">
-                        <div class="video-title">{{ video.title }}</div>
-                        <div class="video-view-count">{{ video.view_count }} Views</div>
-                        <div class="video-view-operation">
-                            {{video.desc}}
-                        </div>
-                        <div class="extra content video-view-operation">
-                            <span class="left floated like">
-                                <i class="like {%  user_liked_class video user %} icon cursor" id="like"
-                                   video-id="{{ video.id }}"></i>
-                                <span id="like-count">{{ video.count_likers }}</span>
-                            </span>
-                            <span class="right floated star">
-                                <i class="bookmark {%  user_collected_class video user %}  icon cursor" id="star"
-                                   video-id="{{ video.id }}"></i>
-                                <span id="collect-count">{{ video.count_collecters }}</span>
-                            </span>
-                        </div>
-                        <div class="ui divider"></div>
-                    </div>
-                    <div class="ui comments">
-                        {% if user.is_authenticated %}
-                        <form class="ui reply form" id="comment-form" method="post"
-                              action="{% url 'comment:submit_comment' video.pk %}">
-                            {% csrf_token %}
-                            <div class="field">
-                                {{form.content}}
-                                <input type="hidden" value="{{ video.id }}" name="video_id">
-                            </div>
-                            <button class="ui primary button" type="submit">
-                                add comment
-                            </button>
-                            <div class="ui info message n">
-                                <div class="item" id="comment-result"></div>
-                            </div>
-                        </form>
-                        {% else %}
-                        <div class="ui ignored info attached message">
-                            <p>You can comment after logging in &nbsp;&nbsp;&nbsp;<a href="{% url 'users:login' %}?next={{ request.path }}">Log in now</a></p>
-                        </div>
-                        {% endif %}
-                        <h3 class="ui dividing header" id="comment-label">Comment</h3>
-                        <div class="comment-list"></div>
-                    </div>
-                </div>
-            </div>
-        
-        <!-- <div class="six wide column"> -->  
-        <div class="col-lg-4">
-            {% include "video/recommend.html" %}
-            {% include "video/ad.html" %}
-        </div>
+<div class="video-detail-page">
+  <div class="main-content">
+    <div class="video-player-wrapper">
+      <video class="video-player" controls poster="{% thumbnail video.cover '1280x720' crop='center' as im %}{{ im.url }}{% endthumbnail %}">
+        <source src="{{ video.file.url }}" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
     </div>
-        
+    <div class="video-header">
+      <h1 class="video-title">{{ video.title }}</h1>
+      <div class="video-actions">
+        <button class="btn-icon"><i class="fas fa-thumbs-up"></i> <span>{{ video.count_likers }}</span></button>
+        <button class="btn-icon"><i class="fas fa-thumbs-down"></i></button>
+        <button class="btn-icon"><i class="fas fa-share"></i> <span>Share</span></button>
+        <button class="btn-icon"><i class="fas fa-download"></i> <span>Download</span></button>
+        <button class="btn-icon"><i class="fas fa-ellipsis-h"></i></button>
+      </div>
+    </div>
+    <div class="channel-info">
+      <div class="channel-avatar">
+        <a href="{% url 'users:profile' video.user.id %}">
+          <img src="{{ video.user.avatar.url }}" alt="{{ video.user.username }}'s avatar">
+        </a>
+      </div>
+      <div class="channel-meta">
+        <a href="{% url 'users:profile' video.user.id %}" class="channel-name">{{ video.user.username }}</a>
+        <p class="channel-subscribers">{{ video.user.subscribers.count }} subscribers</p>
+      </div>
+      <button class="btn btn-subscribe">Subscribe</button>
+    </div>
+    <div class="video-description-box">
+      <p class="video-meta">
+        <strong>{{ video.view_count }} views</strong>
+        <strong>{{ video.created_at|date:"M d, Y" }}</strong>
+      </p>
+      <p>{{ video.desc }}</p>
+    </div>
+    <div class="comments-container">
+      <h2>{{ video.comment_set.count }} Comments</h2>
+      {% include 'comment/comment.html' %}
+    </div>
+  </div>
+  <div class="sidebar-content">
+    {% include 'video/recommend.html' %}
+  </div>
 </div>
-{% endblock content %}
+{% endblock %}
 
-{% block javascript %}
-
-<script>
-var comments_url = "{% url 'comment:get_comments' %}"
-var video_id = {{ video.id }}
-</script>
-
-<script src="{% static 'js/dropload.js' %}"></script>
-<script src="{% static 'js/load_comments.js' %}"></script>
-<script src="{% static 'js/detail.js' %}"></script>
-{% endblock javascript %}
- 
+{% block css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+{% endblock %}

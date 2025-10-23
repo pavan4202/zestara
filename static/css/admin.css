@@ -1,95 +1,68 @@
+:root {
+  /* Color Palette */
+  --primary-bg-color: #ffffff;
+  --secondary-bg-color: #f8f9fa;
+  --primary-text-color: #212529;
+  --secondary-text-color: #6c757d;
+  --accent-color: #007bff;
+  --hover-color: #0056b3;
+  --border-color: #dee2e6;
+}
+
 body {
-    display: relative;
+  background-color: var(--secondary-bg-color);
+  color: var(--primary-text-color);
+  font-family: 'Inter', sans-serif;
 }
 
-.n{
-    display:none;
-}
-
-#logo{
-    margin-right: 16px;
-}
 #sidebar {
-    position: fixed;
-    top: 51.8px;
-    left: 0;
-    bottom: 0;
-    width: 18%;
-    background-color: #f5f5f5;
-    padding: 0px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 220px;
+  background-color: var(--primary-bg-color);
+  border-right: 1px solid var(--border-color);
+  padding: var(--spacing-md);
 }
 
 #sidebar .ui.menu {
-    margin: 2em 0 0;
-    font-size: 16px;
+  width: 100%;
+  border: none;
+  box-shadow: none;
 }
 
-#sidebar .ui.menu > a.item {
-    color: #337ab7;
-    border-radius: 0 !important;
+#sidebar .ui.menu .item {
+  color: var(--primary-text-color);
+  border-radius: var(--border-radius) !important;
+  transition: background-color 0.3s, color 0.3s;
 }
 
-#sidebar .ui.menu > a.item.active {
-    background-color: #337ab7;
-    color: white;
-    border: none !important;
+#sidebar .ui.menu .item.active {
+  background-color: var(--accent-color);
+  color: #fff;
 }
 
-#sidebar .ui.menu > a.item:hover {
-    background-color: black ;
-    color: white;
+#sidebar .ui.menu .item:hover {
+  background-color: var(--secondary-bg-color);
 }
 
 #content {
-    margin-left: 19%;
-    width: 81%; 
-    margin-top: 3em;
-    padding-left: 3em;
-    float: left;
-}
-
-#content > .ui.grid {
-    padding-right: 4em;
-    padding-bottom: 3em;
+  margin-left: 240px;
+  padding: var(--spacing-lg);
 }
 
 #content h1 {
-    font-size: 36px;
+  font-size: var(--h1-font-size);
+  margin-bottom: var(--spacing-lg);
 }
 
-#content .ui.divider:not(.hidden) {
-    margin: 0;
+table.ui.table {
+  background-color: var(--primary-bg-color);
+  border: 1px solid var(--border-color);
 }
 
-#content table.ui.table {
-    border: none;
-}
-
-#content table.ui.table thead th {
-    border-bottom: 2px solid #eee !important;
-}
-
-.v-title-extra{ 
-    text-align: right;   
-}
-
-.v-admin-search{ 
-    width: 50%;
-}
-
-#progress_layout{
-    margin-top:2rem;
-}
-
-.v-form-wrap {
-     width: 600px;
-}
-.v-form-wrap .form{
-    margin:2rem auto;
-}
-
-.v-form-field{
-    padding-top:1em;
-    padding-bottom:1em;
-    vertical-align:middle;
+table.ui.table thead th {
+  background-color: var(--secondary-bg-color);
+  border-bottom: 2px solid var(--border-color) !important;
 }
